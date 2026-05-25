@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Havells Secure Portal</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/havells_portal.styles.css" asp-append-version="true" />
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark navbar-custom box-shadow mb-3">
+            <div class="container-fluid">
+                <a class="navbar-brand navbar-brand-custom" asp-area="" asp-controller="Home" asp-action="Index">
+                    HAVELLS<span class="brand-dot"></span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
+                        aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1">
+                        <li class="nav-item">
+                            <a class="nav-link nav-link-custom @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" && ViewContext.RouteData.Values["action"]?.ToString() == "Index" ? "active" : "")" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
+                        </li>
+                    </ul>
+                    <ul class="navbar-nav align-items-center gap-2">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+                            var fullName = User.FindFirst("FullName")?.Value ?? User.Identity.Name;
+                            
+                            <li class="nav-item me-3 text-secondary d-none d-lg-block">
+                                <span class="small">Logged in as:</span> <strong class="text-white">@fullName</strong> 
+                                @if (userRole == "Admin")
+                                {
+                                    <span class="badge badge-role badge-admin ms-1">@userRole</span>
+                                }
+                                else if (userRole == "Faculty")
+                                {
+                                    <span class="badge badge-role bg-warning text-dark ms-1">@userRole</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-role badge-user ms-1">@userRole</span>
+                                }
+                            </li>
+                            <li class="nav-item">
+                                @if (userRole == "Admin")
+                                {
+                                    <a class="nav-link nav-link-custom" asp-controller="Admin" asp-action="Index">Admin Panel</a>
+                                }
+                                else if (userRole == "Faculty")
+                                {
+                                    <a class="nav-link nav-link-custom" asp-controller="Faculty" asp-action="Index">Faculty Dashboard</a>
+                                }
+                                else
+                                {
+                                    <a class="nav-link nav-link-custom" asp-controller="User" asp-action="Index">Dashboard</a>
+                                }
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom py-2 text-decoration-none" asp-controller="Account" asp-action="ChangePassword">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-key-fill me-1 text-warning" viewBox="0 0 16 16">
+                                        <path d="M3.5 11.5a3.5 3.5 0 1 1 3.163-5H14L15.5 8 14 9.5l-1-1-1 1-1-1-1 1-1-1-1 1H6.663A3.5 3.5 0 0 1 3.5 11.5M4 8.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2"/>
+                                    </svg>
+                                    Change Password
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-secondary-custom py-2 px-3 btn-sm" asp-controller="Account" asp-action="Logout">Sign Out</a>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-custom py-2" asp-controller="Account" asp-action="Login">Sign In</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link nav-link-accent py-2" asp-controller="Account" asp-action="Register">Register</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container position-relative flex-grow-1">
+        <!-- Glow accents for high-fidelity dark UI -->
+        <div class="glow-spot glow-spot-1"></div>
+        <div class="glow-spot glow-spot-2"></div>
+        
+        <main role="main" class="pb-3">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="footer text-muted mt-auto">
+        <div class="container text-center">
+            <span class="small">&copy; 2026 - HAVELLS India Ltd. | Secure Role-Based Access Portal</span>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

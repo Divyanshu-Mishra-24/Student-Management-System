@@ -1,0 +1,45 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card text-center">
+            <div class="feature-badge border-danger text-danger bg-opacity-10 mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" class="bi bi-exclamation-triangle-fill" viewBox="0 0 16 16">
+                    <path d="M8.982 1.566a1.13 1.13 0 0 0-1.96 0L.165 13.233c-.457.778.091 1.767.98 1.767h13.713c.889 0 1.438-.99.98-1.767L8.982 1.566zM8 5c.535 0 .954.462.9.995l-.35 3.507a.552.552 0 0 1-1.1 0L7.1 5.995A.905.905 0 0 1 8 5m.002 6a1 1 0 1 1 0 2 1 1 0 0 1 0-2"/>
+                </svg>
+                Restricted Area
+            </div>
+            
+            <h2 class="font-weight-bold text-white mb-2">Access Denied</h2>
+            <p class="text-secondary small mb-4">
+                Your current account credentials do not grant you authorization to view this resource. 
+                Please contact the administrator or verify your permissions.
+            </p>
+            
+            <div class="d-flex flex-column gap-2 mt-4">
+                <a class="btn btn-primary-custom py-3" href="/">
+                    Return Home
+                </a>
+                
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    var userRole = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+                    if (userRole == "Admin")
+                    {
+                        <a class="btn btn-secondary-custom py-3" asp-controller="Admin" asp-action="Index">Go to Admin Dashboard</a>
+                    }
+                    else
+                    {
+                        <a class="btn btn-secondary-custom py-3" asp-controller="User" asp-action="Index">Go to User Dashboard</a>
+                    }
+                }
+                else
+                {
+                    <a class="btn btn-secondary-custom py-3" asp-controller="Account" asp-action="Login">Sign In</a>
+                }
+            </div>
+        </div>
+    </div>
+</div>

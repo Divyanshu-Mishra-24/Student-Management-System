@@ -1,0 +1,76 @@
+@model havells_portal.Models.RegisterViewModel
+@{
+    ViewData["Title"] = "Create Account";
+}
+
+<div class="row justify-content-center py-5">
+    <div class="col-md-6 col-lg-5">
+        <div class="glass-card">
+            <div class="text-center mb-4">
+                <span class="feature-badge">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-person-plus-fill" viewBox="0 0 16 16">
+                        <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6"/>
+                        <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5"/>
+                    </svg>
+                    Identity Management Portal
+                </span>
+                <h2 class="font-weight-bold mt-2 text-white">Create Account</h2>
+                <p class="text-secondary small">Register secure credentials using domain verification</p>
+            </div>
+
+            <form asp-controller="Account" asp-action="Register" method="post" autocomplete="off">
+                <div asp-validation-summary="ModelOnly" class="alert alert-custom-danger mb-3"></div>
+
+                <div class="form-group-custom">
+                    <label asp-for="FullName" class="form-label-custom">Full Name</label>
+                    <input asp-for="FullName" class="form-control form-control-custom" placeholder="Enter your full name" required autofocus />
+                    <span asp-validation-for="FullName" class="text-danger-custom"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Email" class="form-label-custom">Email Address</label>
+                    <input asp-for="Email" class="form-control form-control-custom" type="email" placeholder="e.g. name@ddn.in" required />
+                    <span asp-validation-for="Email" class="text-danger-custom"></span>
+                    
+                    <!-- Domain information helper -->
+                    @* <div class="mt-2 bg-dark bg-opacity-25 rounded p-3 border border-secondary border-opacity-25">
+                        <span class="text-secondary small fw-bold d-block mb-1">Role assignments based on email domain:</span>
+                        <div class="d-flex flex-wrap gap-2 mt-1">
+                            <span class="badge badge-role badge-admin">@("@admin.in") → Admin</span>
+                            <span class="badge badge-role bg-warning text-dark">@("@ddn.in") → Faculty</span>
+                            <span class="badge badge-role badge-user">@("@user.in") → User</span>
+                        </div>
+                    </div> *@
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="Password" class="form-label-custom">Password</label>
+                    <input asp-for="Password" class="form-control form-control-custom" type="password" placeholder="Create a secure password" required />
+                    <span asp-validation-for="Password" class="text-danger-custom"></span>
+                </div>
+
+                <div class="form-group-custom">
+                    <label asp-for="ConfirmPassword" class="form-label-custom">Confirm Password</label>
+                    <input asp-for="ConfirmPassword" class="form-control form-control-custom" type="password" placeholder="Repeat the password" required />
+                    <span asp-validation-for="ConfirmPassword" class="text-danger-custom"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary-custom w-100 py-3 mt-3">
+                    Register Identity
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-arrow-right-short" viewBox="0 0 16 16">
+                        <path fill-rule="evenodd" d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8"/>
+                    </svg>
+                </button>
+            </form>
+
+            <div class="text-center mt-4">
+                <span class="text-secondary small">Already have an account?</span>
+                <a asp-controller="Account" asp-action="Login" class="text-white font-weight-bold small ms-1">Sign In here</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,123 @@
+@model List<havells_portal.Models.User>
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var currentEmail = User.Identity?.Name ?? "system@admin.in";
+}
+
+<div class="py-4">
+    <!-- Dashboard Header -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h1 class="font-weight-bold text-white mb-1">Admin Control Center</h1>
+            <p class="text-secondary small mb-0">System configuration, identity registry, and security policy management</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <span class="badge badge-role badge-admin px-3 py-2">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-shield-check me-1" viewBox="0 0 16 16">
+                    <path d="M5.338 1.59a61 61 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a1 1 0 0 0 .58 0 8 8 0 0 0 .294-.12c.24-.112.547-.288.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM7.5 8.932l.832-.832a.5.5 0 0 1 .708.708l-1.186 1.187a.5.5 0 0 1-.708 0l-.832-.832a.5.5 0 0 1 .708-.708z"/>
+                </svg>
+                Active Session: @currentEmail
+            </span>
+        </div>
+    </div>
+
+    <!-- Metric Cards (4 Columns) -->
+    <div class="row g-3 mb-5">
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">Total Accounts</div>
+                <div class="stat-value">@ViewBag.TotalUsers</div>
+                <div class="small text-secondary mt-1">Total registered credentials</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">Administrators</div>
+                <div class="stat-value text-danger">@ViewBag.AdminCount</div>
+                <div class="small text-secondary mt-1">Full configuration rights</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">Faculty Scholars</div>
+                <div class="stat-value text-warning">@ViewBag.FacultyCount</div>
+                <div class="small text-secondary mt-1">Academic panel rights</div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <div class="stat-card">
+                <div class="stat-label">Standard Users</div>
+                <div class="stat-value text-primary">@ViewBag.RegularCount</div>
+                <div class="small text-secondary mt-1">Restricted portal access</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Database Accounts Table -->
+    <div class="glass-card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="font-weight-bold text-white mb-1">User Identity Registry</h4>
+                <p class="text-secondary small mb-0">Persistent storage records inside Docker SQL Server [tblUser]</p>
+            </div>
+        </div>
+
+        <div class="table-responsive table-custom-container">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Registered Email</th>
+                        <th>Database Role</th>
+                        <th>Secure Password Hash (SHA256/Bcrypt)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model != null && Model.Any())
+                    {
+                        @foreach (var user in Model)
+                        {
+                            <tr>
+                                <td class="text-secondary fw-bold">#@user.Id</td>
+                                <td>
+                                    <div class="fw-semibold text-white">@user.FullName</div>
+                                </td>
+                                <td>
+                                    <code class="text-secondary">@user.Email</code>
+                                </td>
+                                <td>
+                                    @if (user.Role == "Admin")
+                                    {
+                                        <span class="badge badge-role badge-admin">Admin</span>
+                                    }
+                                    else if (user.Role == "Faculty")
+                                    {
+                                        <span class="badge badge-role bg-warning text-dark">Faculty</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-role badge-user">User</span>
+                                    }
+                                </td>
+                                <td>
+                                    <code class="small text-muted" title="@user.Password">
+                                        @(user.Password.Length > 30 ? user.Password.Substring(0, 30) + "..." : user.Password)
+                                    </code>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-secondary">
+                                No registered identities found in the database registry.
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
