@@ -23,77 +23,16 @@ public class AccountController : Controller
     [HttpGet]
     public IActionResult Register()
     {
-        if (User.Identity?.IsAuthenticated == true)
-        {
-            return RedirectToDashboard(User.FindFirst(ClaimTypes.Role)?.Value);
-        }
-        return View();
+        TempData["ErrorMessage"] = "Public registration is disabled. Please contact your system administrator to register.";
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public IActionResult Register(RegisterViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            return View(model);
-        }
-
-        string emailLower = model.Email.ToLower().Trim();
-        string resolvedRole;
-
-        // Auto-assign security role based on domain content
-        if (emailLower.Contains("@admin.in"))
-        {
-            resolvedRole = "Admin";
-        }
-        else if (emailLower.Contains("@user.in"))
-        {
-            resolvedRole = "User";
-        }
-        else if (emailLower.Contains("@ddn.in"))
-        {
-            resolvedRole = "Faculty";
-        }
-        else
-        {
-            ModelState.AddModelError("Email", "Registration restricted. Must contain @admin.in, @user.in, or @ddn.in");
-            return View(model);
-        }
-
-        // Check if email already registered
-        var existingUser = await _context.Users.AnyAsync(u => u.Email.ToLower() == emailLower);
-        if (existingUser)
-        {
-            ModelState.AddModelError("Email", "Email address is already registered.");
-            return View(model);
-        }
-
-        try
-        {
-            // Securely hash the password using BCrypt
-            string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.Password);
-
-            var user = new User
-            {
-                FullName = model.FullName,
-                Email = model.Email.Trim(),
-                Password = hashedPassword,
-                Role = resolvedRole
-            };
-
-            _context.Users.Add(user);
-            await _context.SaveChangesAsync();
-
-            TempData["SuccessMessage"] = $"Registration successful as {resolvedRole}! Please sign in below.";
-            return RedirectToAction(nameof(Login));
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Error occurred during user registration");
-            ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
-            return View(model);
-        }
+        TempData["ErrorMessage"] = "Public registration is disabled. Please contact your system administrator to register.";
+        return RedirectToAction(nameof(Login));
     }
 
     [HttpGet]
@@ -150,8 +89,16 @@ public class AccountController : Controller
             HttpContext.Session.SetString("Email", user.Email);
             HttpContext.Session.SetString("FullName", user.FullName);
             HttpContext.Session.SetString("Role", user.Role);
+            HttpContext.Session.SetString("IsProfileComplete", user.IsProfileComplete.ToString());
 
             _logger.LogInformation($"User {user.Email} logged in with role {user.Role}.");
+
+            // If profile is not complete, redirect to complete registration
+            if (!user.IsProfileComplete)
+            {
+                TempData["InfoMessage"] = "Welcome! Please complete your profile to continue.";
+                return RedirectToAction(nameof(CompleteRegistration));
+            }
 
             return RedirectToDashboard(user.Role);
         }
@@ -227,6 +174,94 @@ public class AccountController : Controller
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error occurred while changing password");
+            ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
+            return View(model);
+        }
+    }
+
+    [HttpGet]
+    [Authorize]
+    public async Task<IActionResult> CompleteRegistration()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+        {
+            return RedirectToAction(nameof(Logout));
+        }
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+        {
+            return RedirectToAction(nameof(Logout));
+        }
+
+        var model = new CompleteRegistrationViewModel
+        {
+            FullName = user.FullName == "Pending Registration" ? "" : user.FullName,
+            Phone = user.Phone,
+            Department = user.Department,
+            EmployeeOrStudentId = user.EmployeeOrStudentId,
+            Gender = user.Gender
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [Authorize]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CompleteRegistration(CompleteRegistrationViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        try
+        {
+            var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+            if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+            {
+                return RedirectToAction(nameof(Logout));
+            }
+
+            var user = await _context.Users.FindAsync(userId);
+            if (user == null)
+            {
+                return RedirectToAction(nameof(Logout));
+            }
+
+            // Update user details
+            user.FullName = model.FullName.Trim();
+            user.Phone = model.Phone.Trim();
+            user.Department = model.Department.Trim();
+            user.EmployeeOrStudentId = model.EmployeeOrStudentId.Trim();
+            user.Gender = model.Gender.Trim();
+            user.IsProfileComplete = true;
+
+            _context.Users.Update(user);
+            await _context.SaveChangesAsync();
+
+            // Re-issue cookie authentication claims upon successful profile completion
+            var claims = new List<Claim>
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.Email),
+                new Claim("FullName", user.FullName),
+                new Claim(ClaimTypes.Role, user.Role)
+            };
+            var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
+
+            // Also update the session state
+            HttpContext.Session.SetString("FullName", user.FullName);
+
+            TempData["SuccessMessage"] = "Profile registration completed successfully!";
+            return RedirectToDashboard(user.Role);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error occurred while completing registration");
             ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
             return View(model);
         }

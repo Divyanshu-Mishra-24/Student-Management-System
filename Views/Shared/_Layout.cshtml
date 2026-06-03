@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Havells Secure Portal</title>
+    <title>@ViewData["Title"] - Student Secure Portal</title>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/havells_portal.styles.css" asp-append-version="true" />
@@ -13,7 +13,7 @@
         <nav class="navbar navbar-expand-lg navbar-dark navbar-custom box-shadow mb-3">
             <div class="container-fluid">
                 <a class="navbar-brand navbar-brand-custom" asp-area="" asp-controller="Home" asp-action="Index">
-                    HAVELLS<span class="brand-dot"></span>
+                    STUDENT PORTAL<span class="brand-dot"></span>
                 </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
@@ -68,6 +68,17 @@
                                     Change Password
                                 </a>
                             </li>
+                            @if (userRole != "Admin" && Context.Session.GetString("IsProfileComplete") == "False")
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link nav-link-accent py-2 text-decoration-none" asp-controller="Account" asp-action="CompleteRegistration">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-person-badge-fill me-1 text-info" viewBox="0 0 16 16">
+                                            <path d="M2 2a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2zM8 5a.5.5 0 0 0-.5.5v3.793L6.354 8.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L8.5 9.293V5.5A.5.5 0 0 0 8 5"/>
+                                        </svg>
+                                        Complete Registration
+                                    </a>
+                                </li>
+                            }
                             <li class="nav-item">
                                 <a class="btn btn-secondary-custom py-2 px-3 btn-sm" asp-controller="Account" asp-action="Logout">Sign Out</a>
                             </li>
@@ -76,9 +87,6 @@
                         {
                             <li class="nav-item">
                                 <a class="nav-link nav-link-custom py-2" asp-controller="Account" asp-action="Login">Sign In</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link nav-link-accent py-2" asp-controller="Account" asp-action="Register">Register</a>
                             </li>
                         }
                     </ul>
@@ -99,7 +107,7 @@
 
     <footer class="footer text-muted mt-auto">
         <div class="container text-center">
-            <span class="small">&copy; 2026 - HAVELLS India Ltd. | Secure Role-Based Access Portal</span>
+            <span class="small">&copy; 2026 - Havells India Limited | Secure Role-Based Access Portal</span>
         </div>
     </footer>
 
