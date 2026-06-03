@@ -39,8 +39,8 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
         
-        // Ensure the database schema exists (it will not drop existing database data)
-        context.Database.EnsureCreated();
+        // Apply pending migrations and create database if it doesn't exist
+        context.Database.Migrate();
 
         // Seed Default Admin (system@admin.in)
         if (!context.Users.Any(u => u.Email == "system@admin.in"))

@@ -7,19 +7,19 @@
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
 
 :root {
-    --bg-deep: #08090c;
-    --bg-card: #11141a;
-    --bg-card-hover: #161a22;
-    --text-primary: #f8fafc;
-    --text-secondary: #94a3b8;
-    --text-muted: #64748b;
-    --accent: #e30613; /* Havells Crimson */
-    --accent-hover: #b8050f;
-    --accent-glow: rgba(227, 6, 19, 0.25);
-    --border-color: rgba(255, 255, 255, 0.08);
-    --border-color-hover: rgba(255, 255, 255, 0.16);
-    --glass-bg: rgba(17, 20, 26, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.06);
+    --bg-deep: #05050a;
+    --bg-card: #0d0e17;
+    --bg-card-hover: #121322;
+    --text-primary: #f0f6fc;
+    --text-secondary: #8b9bb4;
+    --text-muted: #526075;
+    --accent: #00f0ff; /* Cyber Cyan */
+    --accent-hover: #ff0055; /* Cyber Pink */
+    --accent-glow: rgba(0, 240, 255, 0.25);
+    --border-color: rgba(0, 240, 255, 0.15);
+    --border-color-hover: rgba(255, 0, 85, 0.3);
+    --glass-bg: rgba(13, 14, 23, 0.75);
+    --glass-border: rgba(0, 240, 255, 0.12);
     --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
@@ -44,9 +44,9 @@ body {
 /* Grid & Layout Overlay Background */
 body {
     background-image: 
-        radial-gradient(circle at 10% 20%, rgba(227, 6, 19, 0.08) 0%, transparent 40%),
-        radial-gradient(circle at 90% 80%, rgba(30, 41, 59, 0.3) 0%, transparent 50%),
-        linear-gradient(to bottom, #08090c, #0d0f14);
+        radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(255, 0, 85, 0.08) 0%, transparent 50%),
+        linear-gradient(to bottom, #05050a, #0d0e17);
     background-attachment: fixed;
 }
 
@@ -129,16 +129,17 @@ footer {
 
 .nav-link-accent {
     background-color: var(--accent) !important;
-    color: #ffffff !important;
+    color: #05050a !important;
     border-radius: 8px;
     padding: 0.5rem 1.25rem !important;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(227, 6, 19, 0.3);
+    box-shadow: 0 4px 12px rgba(0, 240, 255, 0.3);
 }
 
 .nav-link-accent:hover {
     background-color: var(--accent-hover) !important;
-    box-shadow: 0 6px 16px rgba(227, 6, 19, 0.5);
+    color: #ffffff !important;
+    box-shadow: 0 6px 16px rgba(255, 0, 85, 0.5);
     transform: translateY(-1px);
 }
 
@@ -175,7 +176,7 @@ footer {
 .stat-card:hover {
     transform: translateY(-4px);
     border-color: var(--accent);
-    box-shadow: 0 8px 24px rgba(227, 6, 19, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 240, 255, 0.15);
 }
 
 .stat-card::before {
@@ -259,12 +260,12 @@ footer {
 .btn-primary-custom {
     background-color: var(--accent);
     border: none;
-    color: #ffffff;
+    color: #05050a;
     font-weight: 600;
     padding: 0.75rem 1.75rem;
     border-radius: 10px;
     transition: var(--transition-smooth);
-    box-shadow: 0 4px 14px rgba(227, 6, 19, 0.4);
+    box-shadow: 0 4px 14px rgba(0, 240, 255, 0.4);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -273,7 +274,8 @@ footer {
 
 .btn-primary-custom:hover {
     background-color: var(--accent-hover);
-    box-shadow: 0 6px 20px rgba(227, 6, 19, 0.6);
+    color: #ffffff;
+    box-shadow: 0 6px 20px rgba(255, 0, 85, 0.6);
     transform: translateY(-1px);
 }
 
@@ -351,24 +353,24 @@ footer {
 }
 
 .badge-admin {
-    background-color: rgba(227, 6, 19, 0.15);
-    color: #f87171;
-    border: 1px solid rgba(227, 6, 19, 0.3);
+    background-color: rgba(255, 0, 85, 0.15);
+    color: #ff5588;
+    border: 1px solid rgba(255, 0, 85, 0.3);
 }
 
 .badge-user {
-    background-color: rgba(59, 130, 246, 0.15);
-    color: #60a5fa;
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    background-color: rgba(0, 240, 255, 0.15);
+    color: #00f0ff;
+    border: 1px solid rgba(0, 240, 255, 0.3);
 }
 
 /* ==========================================================================
    ALERTS & VALIDATION
    ========================================================================== */
 .alert-custom-danger {
-    background-color: rgba(227, 6, 19, 0.08);
-    border: 1px solid rgba(227, 6, 19, 0.2);
-    color: #fca5a5;
+    background-color: rgba(255, 0, 85, 0.08);
+    border: 1px solid rgba(255, 0, 85, 0.2);
+    color: #ffaaee;
     border-radius: 10px;
     padding: 1rem;
     margin-bottom: 1.5rem;
@@ -386,7 +388,7 @@ footer {
 }
 
 .text-danger-custom {
-    color: #fca5a5 !important;
+    color: #ff77aa !important;
     font-size: 0.8rem;
     margin-top: 0.25rem;
     display: block;
@@ -441,7 +443,7 @@ footer {
     width: 48px;
     height: 48px;
     border-radius: 10px;
-    background-color: rgba(227, 6, 19, 0.1);
+    background-color: rgba(0, 240, 255, 0.1);
     color: var(--accent);
     display: flex;
     align-items: center;

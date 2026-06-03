@@ -1,20 +1,34 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using havells_portal.Data;
 
 namespace havells_portal.Controllers;
 
 [Authorize(Roles = "User")]
 public class UserController : Controller
 {
-    public IActionResult Index()
+    private readonly ApplicationDbContext _context;
+
+    public UserController(ApplicationDbContext context)
     {
-        // Personalized welcome details using claims
-        var fullName = User.FindFirst("FullName")?.Value ?? "Valued User";
-        var email = User.Identity?.Name ?? "N/A";
-        
-        ViewBag.FullName = fullName;
-        ViewBag.Email = email;
-        
-        return View();
+        _context = context;
+    }
+
+    public async Task<IActionResult> Index()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null)
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        return View(user);
     }
 }

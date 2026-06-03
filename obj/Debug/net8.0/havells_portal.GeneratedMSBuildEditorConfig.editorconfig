@@ -9,67 +9,79 @@ build_property.EnforceExtendedAnalyzerRules =
 build_property._SupportedPlatformList = Linux,macOS,Windows
 build_property.RootNamespace = havells_portal
 build_property.RootNamespace = havells_portal
-build_property.ProjectDir = /home/user1/havells_portal/
+build_property.ProjectDir = /home/divyxshu/Desktop/havells_portal/
 build_property.EnableComHosting = 
 build_property.EnableGeneratedComInterfaceComImportInterop = 
 build_property.RazorLangVersion = 8.0
 build_property.SupportLocalizedComponentNames = 
 build_property.GenerateRazorMetadataSourceChecksumAttributes = 
-build_property.MSBuildProjectDirectory = /home/user1/havells_portal
+build_property.MSBuildProjectDirectory = /home/divyxshu/Desktop/havells_portal
 build_property._RazorSourceGeneratorDebug = 
 
-[/home/user1/havells_portal/Views/Account/AccessDenied.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Account/AccessDenied.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9BY2Nlc3NEZW5pZWQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Account/ChangePassword.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Account/ChangePassword.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9DaGFuZ2VQYXNzd29yZC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Account/Login.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Account/CompleteRegistration.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9Db21wbGV0ZVJlZ2lzdHJhdGlvbi5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Account/Login.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9Mb2dpbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Account/Register.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Account/Register.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9SZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Admin/Index.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/Faculties.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vRmFjdWx0aWVzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSW5kZXguY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Faculty/Index.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/Students.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vU3R1ZGVudHMuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Faculty/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvRmFjdWx0eS9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Home/Index.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Home/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Home/Privacy.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Home/Privacy.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvSG9tZS9Qcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Shared/Error.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Shared/Error.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL0Vycm9yLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Shared/_ValidationScriptsPartial.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Shared/_ValidationScriptsPartial.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/User/Index.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/User/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/_ViewImports.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/_ViewImports.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdJbXBvcnRzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/_ViewStart.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/_ViewStart.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvX1ZpZXdTdGFydC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
-[/home/user1/havells_portal/Views/Shared/_Layout.cshtml]
+[/home/divyxshu/Desktop/havells_portal/Views/Shared/_Layout.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19MYXlvdXQuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = b-0qcet6ziig

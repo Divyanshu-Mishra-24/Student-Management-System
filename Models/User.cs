@@ -26,4 +26,18 @@ public class User
     [Required(ErrorMessage = "Role is required")]
     [StringLength(20)]
     public string Role { get; set; } = "User"; // "Admin", "Faculty", or "User"
+
+    [StringLength(20)]
+    public string Phone { get; set; } = string.Empty;
+
+    [StringLength(100)]
+    public string Department { get; set; } = string.Empty;
+
+    [StringLength(50)]
+    public string EmployeeOrStudentId { get; set; } = string.Empty;
+
+    [StringLength(20)]
+    public string Gender { get; set; } = string.Empty;
+
+    public bool IsProfileComplete { get; set; } = false;
 }
