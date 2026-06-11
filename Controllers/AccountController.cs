@@ -65,12 +65,32 @@ public class AccountController : Controller
                 return View(model);
             }
 
+            string fullName = "Pending Registration";
+            if (user.IsProfileComplete)
+            {
+                if (user.Role == "Admin")
+                {
+                    var adminProf = await _context.Admins.FirstOrDefaultAsync(a => a.UserId == user.Id);
+                    if (adminProf != null) fullName = adminProf.FullName;
+                }
+                else if (user.Role == "Faculty")
+                {
+                    var facultyProf = await _context.Faculties.FirstOrDefaultAsync(f => f.UserId == user.Id);
+                    if (facultyProf != null) fullName = facultyProf.FullName;
+                }
+                else
+                {
+                    var studentProf = await _context.Students.FirstOrDefaultAsync(s => s.UserId == user.Id);
+                    if (studentProf != null) fullName = studentProf.FullName;
+                }
+            }
+
             // Create claims mapping
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Email),
-                new Claim("FullName", user.FullName),
+                new Claim("FullName", fullName),
                 new Claim(ClaimTypes.Role, user.Role)
             };
 
@@ -87,7 +107,7 @@ public class AccountController : Controller
             // Set Session state
             HttpContext.Session.SetString("UserId", user.Id.ToString());
             HttpContext.Session.SetString("Email", user.Email);
-            HttpContext.Session.SetString("FullName", user.FullName);
+            HttpContext.Session.SetString("FullName", fullName);
             HttpContext.Session.SetString("Role", user.Role);
             HttpContext.Session.SetString("IsProfileComplete", user.IsProfileComplete.ToString());
 
@@ -197,11 +217,11 @@ public class AccountController : Controller
 
         var model = new CompleteRegistrationViewModel
         {
-            FullName = user.FullName == "Pending Registration" ? "" : user.FullName,
-            Phone = user.Phone,
-            Department = user.Department,
-            EmployeeOrStudentId = user.EmployeeOrStudentId,
-            Gender = user.Gender
+            FullName = "",
+            Phone = "",
+            Department = "",
+            EmployeeOrStudentId = "",
+            Gender = ""
         };
 
         return View(model);
@@ -231,15 +251,61 @@ public class AccountController : Controller
                 return RedirectToAction(nameof(Logout));
             }
 
-            // Update user details
-            user.FullName = model.FullName.Trim();
-            user.Phone = model.Phone.Trim();
-            user.Department = model.Department.Trim();
-            user.EmployeeOrStudentId = model.EmployeeOrStudentId.Trim();
-            user.Gender = model.Gender.Trim();
+            // Update user profile completion state
             user.IsProfileComplete = true;
-
             _context.Users.Update(user);
+
+            // Create role-specific profile record
+            if (user.Role == "Admin")
+            {
+                var admin = new Admin
+                {
+                    UserId = user.Id,
+                    FullName = model.FullName.Trim(),
+                    Phone = model.Phone.Trim(),
+                    Department = model.Department.Trim(),
+                    Gender = model.Gender.Trim(),
+                    OrganizationId = 1,
+                    AdminLevel = "Admin",
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+                _context.Admins.Add(admin);
+            }
+            else if (user.Role == "Faculty")
+            {
+                var faculty = new Faculty
+                {
+                    UserId = user.Id,
+                    FullName = model.FullName.Trim(),
+                    Phone = model.Phone.Trim(),
+                    Department = model.Department.Trim(),
+                    FacultyId = model.EmployeeOrStudentId.Trim(),
+                    Gender = model.Gender.Trim(),
+                    Qualification = "Pending",
+                    OrganizationId = 1,
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+                _context.Faculties.Add(faculty);
+            }
+            else
+            {
+                var student = new Student
+                {
+                    UserId = user.Id,
+                    FullName = model.FullName.Trim(),
+                    Phone = model.Phone.Trim(),
+                    Department = model.Department.Trim(),
+                    StudentId = model.EmployeeOrStudentId.Trim(),
+                    Gender = model.Gender.Trim(),
+                    OrganizationId = 1,
+                    CreatedAt = DateTime.UtcNow,
+                    IsActive = true
+                };
+                _context.Students.Add(student);
+            }
+
             await _context.SaveChangesAsync();
 
             // Re-issue cookie authentication claims upon successful profile completion
@@ -247,14 +313,15 @@ public class AccountController : Controller
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.Email),
-                new Claim("FullName", user.FullName),
+                new Claim("FullName", model.FullName.Trim()),
                 new Claim(ClaimTypes.Role, user.Role)
             };
             var claimsIdentity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(claimsIdentity));
 
             // Also update the session state
-            HttpContext.Session.SetString("FullName", user.FullName);
+            HttpContext.Session.SetString("FullName", model.FullName.Trim());
+            HttpContext.Session.SetString("IsProfileComplete", "True");
 
             TempData["SuccessMessage"] = "Profile registration completed successfully!";
             return RedirectToDashboard(user.Role);

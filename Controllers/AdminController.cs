@@ -16,17 +16,45 @@ public class AdminController : Controller
         _context = context;
     }
 
-    [HttpGet]
-    public async Task<IActionResult> Index()
+    private async Task PopulateIndexViewBag(List<User> users)
     {
-        // Premium touch: fetch users from database to display in dashboard table
-        var users = await _context.Users.ToListAsync();
-        
+        var adminNames = await _context.Admins.ToDictionaryAsync(a => a.UserId, a => a.FullName);
+        var facultyNames = await _context.Faculties.ToDictionaryAsync(f => f.UserId, f => f.FullName);
+        var studentNames = await _context.Students.ToDictionaryAsync(s => s.UserId, s => s.FullName);
+
+        var names = new Dictionary<int, string>();
+        foreach (var user in users)
+        {
+            if (user.Role == "Admin" && adminNames.TryGetValue(user.Id, out var name))
+            {
+                names[user.Id] = name;
+            }
+            else if (user.Role == "Faculty" && facultyNames.TryGetValue(user.Id, out name))
+            {
+                names[user.Id] = name;
+            }
+            else if (user.Role == "User" && studentNames.TryGetValue(user.Id, out name))
+            {
+                names[user.Id] = name;
+            }
+            else
+            {
+                names[user.Id] = "Pending Registration";
+            }
+        }
+
+        ViewBag.UserNames = names;
         ViewBag.TotalUsers = users.Count;
         ViewBag.AdminCount = users.Count(u => u.Role == "Admin");
         ViewBag.FacultyCount = users.Count(u => u.Role == "Faculty");
         ViewBag.RegularCount = users.Count(u => u.Role == "User");
-        
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Index()
+    {
+        var users = await _context.Users.ToListAsync();
+        await PopulateIndexViewBag(users);
         return View(users);
     }
 
@@ -53,10 +81,7 @@ public class AdminController : Controller
         if (!ModelState.IsValid)
         {
             var users = await _context.Users.ToListAsync();
-            ViewBag.TotalUsers = users.Count;
-            ViewBag.AdminCount = users.Count(u => u.Role == "Admin");
-            ViewBag.FacultyCount = users.Count(u => u.Role == "Faculty");
-            ViewBag.RegularCount = users.Count(u => u.Role == "User");
+            await PopulateIndexViewBag(users);
             return View("Index", users);
         }
 
@@ -66,10 +91,7 @@ public class AdminController : Controller
         {
             ModelState.AddModelError("Email", "Email address is already registered.");
             var users = await _context.Users.ToListAsync();
-            ViewBag.TotalUsers = users.Count;
-            ViewBag.AdminCount = users.Count(u => u.Role == "Admin");
-            ViewBag.FacultyCount = users.Count(u => u.Role == "Faculty");
-            ViewBag.RegularCount = users.Count(u => u.Role == "User");
+            await PopulateIndexViewBag(users);
             return View("Index", users);
         }
 
@@ -78,7 +100,6 @@ public class AdminController : Controller
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.TemporaryPassword);
             var user = new User
             {
-                FullName = "Pending Registration",
                 Email = model.Email.Trim(),
                 Password = hashedPassword,
                 Role = model.Role,
@@ -95,10 +116,7 @@ public class AdminController : Controller
         {
             ModelState.AddModelError("", "An unexpected error occurred. Please try again.");
             var users = await _context.Users.ToListAsync();
-            ViewBag.TotalUsers = users.Count;
-            ViewBag.AdminCount = users.Count(u => u.Role == "Admin");
-            ViewBag.FacultyCount = users.Count(u => u.Role == "Faculty");
-            ViewBag.RegularCount = users.Count(u => u.Role == "User");
+            await PopulateIndexViewBag(users);
             return View("Index", users);
         }
     }
@@ -108,7 +126,7 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Students()
     {
-        var students = await _context.Students.OrderByDescending(s => s.CreatedAt).ToListAsync();
+        var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
         ViewBag.TotalStudents = students.Count;
         ViewBag.ActiveStudents = students.Count(s => s.IsActive);
         return View(students);
@@ -128,18 +146,18 @@ public class AdminController : Controller
 
         if (!ModelState.IsValid)
         {
-            var students = await _context.Students.OrderByDescending(s => s.CreatedAt).ToListAsync();
+            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
         }
 
-        // Check if email already registered in Students
-        var existingStudent = await _context.Students.AnyAsync(s => s.Email.ToLower() == emailLower);
-        if (existingStudent)
+        // Check if email already registered in Users
+        var existingUser = await _context.Users.AnyAsync(u => u.Email.ToLower() == emailLower);
+        if (existingUser)
         {
-            ModelState.AddModelError("Email", "Email address is already registered as Student.");
-            var students = await _context.Students.OrderByDescending(s => s.CreatedAt).ToListAsync();
+            ModelState.AddModelError("Email", "Email address is already registered.");
+            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
@@ -148,16 +166,27 @@ public class AdminController : Controller
         try
         {
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.TemporaryPassword);
-            var student = new Student
+
+            var user = new User
             {
-                FullName = model.FullName,
                 Email = model.Email.Trim(),
                 Password = hashedPassword,
+                Role = "User",
+                IsProfileComplete = true
+            };
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            var student = new Student
+            {
+                UserId = user.Id,
+                FullName = model.FullName,
                 Phone = model.Phone,
                 Department = model.Department,
+                Batch = model.Batch,
                 StudentId = model.StudentId,
                 Gender = model.Gender,
-                OrganizationId = 1, // Default organization ID, you can modify based on your requirements
+                OrganizationId = 1,
                 CreatedAt = DateTime.UtcNow,
                 IsActive = true
             };
@@ -171,7 +200,7 @@ public class AdminController : Controller
         catch (Exception ex)
         {
             ModelState.AddModelError("", $"An error occurred: {ex.Message}");
-            var students = await _context.Students.OrderByDescending(s => s.CreatedAt).ToListAsync();
+            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
@@ -183,7 +212,7 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Faculties()
     {
-        var faculties = await _context.Faculties.OrderByDescending(f => f.CreatedAt).ToListAsync();
+        var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
         ViewBag.TotalFaculties = faculties.Count;
         ViewBag.ActiveFaculties = faculties.Count(f => f.IsActive);
         return View(faculties);
@@ -203,18 +232,18 @@ public class AdminController : Controller
 
         if (!ModelState.IsValid)
         {
-            var faculties = await _context.Faculties.OrderByDescending(f => f.CreatedAt).ToListAsync();
+            var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
             ViewBag.TotalFaculties = faculties.Count;
             ViewBag.ActiveFaculties = faculties.Count(f => f.IsActive);
             return View("Faculties", faculties);
         }
 
-        // Check if email already registered in Faculties
-        var existingFaculty = await _context.Faculties.AnyAsync(f => f.Email.ToLower() == emailLower);
-        if (existingFaculty)
+        // Check if email already registered in Users
+        var existingUser = await _context.Users.AnyAsync(u => u.Email.ToLower() == emailLower);
+        if (existingUser)
         {
-            ModelState.AddModelError("Email", "Email address is already registered as Faculty.");
-            var faculties = await _context.Faculties.OrderByDescending(f => f.CreatedAt).ToListAsync();
+            ModelState.AddModelError("Email", "Email address is already registered.");
+            var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
             ViewBag.TotalFaculties = faculties.Count;
             ViewBag.ActiveFaculties = faculties.Count(f => f.IsActive);
             return View("Faculties", faculties);
@@ -223,17 +252,28 @@ public class AdminController : Controller
         try
         {
             string hashedPassword = BCrypt.Net.BCrypt.HashPassword(model.TemporaryPassword);
-            var faculty = new Faculty
+
+            var user = new User
             {
-                FullName = model.FullName,
                 Email = model.Email.Trim(),
                 Password = hashedPassword,
+                Role = "Faculty",
+                IsProfileComplete = true
+            };
+            _context.Users.Add(user);
+            await _context.SaveChangesAsync();
+
+            var faculty = new Faculty
+            {
+                UserId = user.Id,
+                FullName = model.FullName,
                 Phone = model.Phone,
                 Department = model.Department,
+                Batch = model.Batch,
                 FacultyId = model.FacultyId,
                 Gender = model.Gender,
                 Qualification = model.Qualification,
-                OrganizationId = 1, // Default organization ID, you can modify based on your requirements
+                OrganizationId = 1,
                 CreatedAt = DateTime.UtcNow,
                 IsActive = true
             };
@@ -247,10 +287,39 @@ public class AdminController : Controller
         catch (Exception ex)
         {
             ModelState.AddModelError("", $"An error occurred: {ex.Message}");
-            var faculties = await _context.Faculties.OrderByDescending(f => f.CreatedAt).ToListAsync();
+            var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
             ViewBag.TotalFaculties = faculties.Count;
             ViewBag.ActiveFaculties = faculties.Count(f => f.IsActive);
             return View("Faculties", faculties);
         }
+    }
+    [HttpGet]
+    public async Task<IActionResult> StudentDetails(int id)
+    {
+        var student = await _context.Students
+            .Include(s => s.User)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (student == null)
+        {
+            return NotFound();
+        }
+
+        return View(student);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> FacultyDetails(int id)
+    {
+        var faculty = await _context.Faculties
+            .Include(f => f.User)
+            .FirstOrDefaultAsync(f => f.Id == id);
+
+        if (faculty == null)
+        {
+            return NotFound();
+        }
+
+        return View(faculty);
     }
 }

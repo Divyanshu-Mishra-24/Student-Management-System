@@ -10,10 +10,6 @@ public class User
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Full Name is required")]
-    [StringLength(100, ErrorMessage = "Full Name cannot exceed 100 characters")]
-    public string FullName { get; set; } = string.Empty;
-
     [Required(ErrorMessage = "Email address is required")]
     [EmailAddress(ErrorMessage = "Invalid Email Address")]
     [StringLength(100, ErrorMessage = "Email cannot exceed 100 characters")]
@@ -27,17 +23,6 @@ public class User
     [StringLength(20)]
     public string Role { get; set; } = "User"; // "Admin", "Faculty", or "User"
 
-    [StringLength(20)]
-    public string Phone { get; set; } = string.Empty;
-
-    [StringLength(100)]
-    public string Department { get; set; } = string.Empty;
-
-    [StringLength(50)]
-    public string EmployeeOrStudentId { get; set; } = string.Empty;
-
-    [StringLength(20)]
-    public string Gender { get; set; } = string.Empty;
-
     public bool IsProfileComplete { get; set; } = false;
 }
+

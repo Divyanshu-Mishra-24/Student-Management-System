@@ -45,36 +45,82 @@ using (var scope = app.Services.CreateScope())
         // Seed Default Admin (system@admin.in)
         if (!context.Users.Any(u => u.Email == "system@admin.in"))
         {
-            context.Users.Add(new havells_portal.Models.User
+            var user = new havells_portal.Models.User
             {
-                FullName = "System Administrator",
                 Email = "system@admin.in",
                 Password = BCrypt.Net.BCrypt.HashPassword("AdminPassword123"),
-                Role = "Admin"
+                Role = "Admin",
+                IsProfileComplete = true
+            };
+            context.Users.Add(user);
+            context.SaveChanges();
+
+            context.Admins.Add(new havells_portal.Models.Admin
+            {
+                UserId = user.Id,
+                FullName = "System Administrator",
+                Phone = "+91 99999 99999",
+                Department = "Information Technology",
+                Gender = "Male",
+                OrganizationId = 1,
+                AdminLevel = "SuperAdmin",
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
             });
         }
 
         // Seed Default Faculty (dean@ddn.in)
         if (!context.Users.Any(u => u.Email == "dean@ddn.in"))
         {
-            context.Users.Add(new havells_portal.Models.User
+            var user = new havells_portal.Models.User
             {
-                FullName = "Academic Dean",
                 Email = "dean@ddn.in",
                 Password = BCrypt.Net.BCrypt.HashPassword("FacultyPassword123"),
-                Role = "Faculty"
+                Role = "Faculty",
+                IsProfileComplete = true
+            };
+            context.Users.Add(user);
+            context.SaveChanges();
+
+            context.Faculties.Add(new havells_portal.Models.Faculty
+            {
+                UserId = user.Id,
+                FullName = "Academic Dean",
+                Phone = "+91 88888 88888",
+                Department = "Computer Science",
+                FacultyId = "CS-DEAN-01",
+                Gender = "Male",
+                Qualification = "Ph.D. in CS",
+                OrganizationId = 1,
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
             });
         }
 
         // Seed Default Standard User (member@user.in)
         if (!context.Users.Any(u => u.Email == "member@user.in"))
         {
-            context.Users.Add(new havells_portal.Models.User
+            var user = new havells_portal.Models.User
             {
-                FullName = "Standard Member",
                 Email = "member@user.in",
                 Password = BCrypt.Net.BCrypt.HashPassword("UserPassword123"),
-                Role = "User"
+                Role = "User",
+                IsProfileComplete = true
+            };
+            context.Users.Add(user);
+            context.SaveChanges();
+
+            context.Students.Add(new havells_portal.Models.Student
+            {
+                UserId = user.Id,
+                FullName = "Standard Member",
+                Phone = "+91 77777 77777",
+                Department = "Electrical Engineering",
+                StudentId = "EE-MEMBER-01",
+                Gender = "Male",
+                OrganizationId = 1,
+                CreatedAt = DateTime.UtcNow,
+                IsActive = true
             });
         }
 

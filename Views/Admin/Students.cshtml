@@ -90,11 +90,34 @@
                     </div>
                 </div>
                 <div class="col-md-6">
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Department</label>
-                        <input type="text" name="Department" class="form-control form-control-custom" placeholder="e.g., Computer Science" />
-                    </div>
-                </div>
+    <div class="form-group-custom">
+        <label class="form-label-custom">Department</label>
+
+        <select name="Department"
+                class="form-control form-control-custom">
+            <option value="">-- Select Department --</option>
+            <option value="Computer Science">Computer Science</option>
+            <option value="Electrical Engineering">Electrical Engineering</option>
+            <option value="Mechanical Engineering">Mechanical Engineering</option>
+            <option value="Civil Engineering">Civil Engineering</option>
+            <option value="Electronics">Electronics</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+    <div class="form-group-custom">
+        <label class="form-label-custom">Batch</label>
+
+        <select name="Batch"
+                class="form-control form-control-custom">
+            <option value="">-- Select Batch --</option>
+            <option value="2022-2026">2022-2026</option>
+            <option value="2023-2027">2023-2027</option>
+            <option value="2024-2028">2024-2028</option>
+            <option value="2025-2029">2025-2029</option>
+        </select>
+    </div>
+</div>
+</div>
             </div>
 
             <div class="row">
@@ -171,9 +194,14 @@
                         {
                             <tr>
                                 <td class="align-middle">@student.Id</td>
-                                <td class="align-middle">@student.FullName</td>
+                                <td class="align-middle"><a asp-controller="Admin"
+   asp-action="StudentDetails"
+   asp-route-id="@student.Id"
+   class="text-white fw-bold text-decoration-none">
+    @student.FullName
+</a></td>
                                 <td class="align-middle">
-                                    <small class="text-muted">@student.Email</small>
+                                    <small class="text-muted">@student.User?.Email</small>
                                 </td>
                                 <td class="align-middle">@(string.IsNullOrEmpty(student.Department) ? "N/A" : student.Department)</td>
                                 <td class="align-middle">@(string.IsNullOrEmpty(student.StudentId) ? "N/A" : student.StudentId)</td>

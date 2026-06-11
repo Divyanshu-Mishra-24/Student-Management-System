@@ -28,12 +28,12 @@ public class RegisterViewModel
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Password is required")]
-[DataType(DataType.Password)]
-[StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
-[RegularExpression(
+    [DataType(DataType.Password)]
+    [StringLength(100, MinimumLength = 12, ErrorMessage = "Password must be at least 12 characters long")]
+    [RegularExpression(
     @"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{12,}$",
     ErrorMessage = "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.")]
-public string Password { get; set; } = string.Empty;
+    public string Password { get; set; } = string.Empty;
 
     [DataType(DataType.Password)]
     [Display(Name = "Confirm password")]
@@ -147,6 +147,10 @@ public class CreateStudentViewModel
 
     [StringLength(20)]
     public string Gender { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Batch is required")]
+    [StringLength(50)]
+    public string Batch { get; set; } = string.Empty;
 }
 
 public class CreateFacultyViewModel
@@ -187,4 +191,8 @@ public class CreateFacultyViewModel
 
     [StringLength(100)]
     public string Qualification { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Batch is required")]
+    [StringLength(50)]
+    public string Batch { get; set; } = string.Empty;
 }
