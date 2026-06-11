@@ -176,7 +176,7 @@
                             <tr>
                                 <td class="text-secondary fw-bold">#@user.Id</td>
                                 <td>
-                                    <div class="fw-semibold text-white">@user.FullName</div>
+                                    <div class="fw-semibold text-white">@((ViewBag.UserNames as Dictionary<int, string>)?[user.Id] ?? "Pending Registration")</div>
                                 </td>
                                 <td>
                                     <code class="text-secondary">@user.Email</code>

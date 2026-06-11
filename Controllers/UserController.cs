@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using havells_portal.Data;
 
 namespace havells_portal.Controllers;
@@ -29,6 +30,11 @@ public class UserController : Controller
             return RedirectToAction("Logout", "Account");
         }
 
-        return View(user);
+        var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == userId);
+        
+        ViewBag.FullName = student?.FullName ?? "Valued Student";
+        ViewBag.Email = user.Email;
+
+        return View();
     }
 }

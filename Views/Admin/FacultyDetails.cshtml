@@ -1,0 +1,62 @@
+@model havells_portal.Models.Faculty
+
+@{
+    ViewData["Title"] = "Faculty Details";
+}
+
+<div class="py-4">
+    <a asp-controller="Admin" asp-action="Faculties" class="btn btn-outline-secondary btn-sm mb-3">
+        Back to Faculties
+    </a>
+
+    <div class="glass-card p-4">
+        <h2 class="text-white fw-bold mb-3">@Model.FullName</h2>
+
+        <table class="table table-dark table-bordered">
+            <tr>
+                <th>Faculty ID</th>
+                <td>@Model.FacultyId</td>
+            </tr>
+            <tr>
+                <th>Email</th>
+                <td>@Model.User?.Email</td>
+            </tr>
+            <tr>
+                <th>Role</th>
+                <td>@Model.User?.Role</td>
+            </tr>
+            <tr>
+                <th>Phone</th>
+                <td>@Model.Phone</td>
+            </tr>
+            <tr>
+                <th>Department</th>
+                <td>@Model.Department</td>
+            </tr>
+            <tr>
+                <th>Gender</th>
+                <td>@Model.Gender</td>
+            </tr>
+            <tr>
+                <th>Qualification</th>
+                <td>@Model.Qualification</td>
+            </tr>
+            <tr>
+                <th>Organization ID</th>
+                <td>@Model.OrganizationId</td>
+            </tr>
+            <tr>
+                <th>Status</th>
+                <td>@(Model.IsActive ? "Active" : "Inactive")</td>
+            </tr>
+            <tr>
+                <th>Created At</th>
+                <td>@Model.CreatedAt.ToString("dd MMM yyyy hh:mm tt")</td>
+            </tr>
+            <tr>
+                <th>Assigned Batch</th>
+                <td>@Model.Batch</td>
+            </tr>
+        </table>
+    </div>
+</div>

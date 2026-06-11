@@ -30,25 +30,25 @@ public class ApplicationDbContext : DbContext
         // Map entity Student to table 'tblStudent'
         modelBuilder.Entity<Student>().ToTable("tblStudent");
 
-        // Enforce Unique Index constraint on Email address for Student
+        // Enforce Unique Index constraint on UserId for Student
         modelBuilder.Entity<Student>()
-            .HasIndex(s => s.Email)
+            .HasIndex(s => s.UserId)
             .IsUnique();
 
         // Map entity Faculty to table 'tblFaculty'
         modelBuilder.Entity<Faculty>().ToTable("tblFaculty");
 
-        // Enforce Unique Index constraint on Email address for Faculty
+        // Enforce Unique Index constraint on UserId for Faculty
         modelBuilder.Entity<Faculty>()
-            .HasIndex(f => f.Email)
+            .HasIndex(f => f.UserId)
             .IsUnique();
 
         // Map entity Admin to table 'tblAdmin'
         modelBuilder.Entity<Admin>().ToTable("tblAdmin");
 
-        // Enforce Unique Index constraint on Email address for Admin
+        // Enforce Unique Index constraint on UserId for Admin
         modelBuilder.Entity<Admin>()
-            .HasIndex(a => a.Email)
+            .HasIndex(a => a.UserId)
             .IsUnique();
     }
 }
