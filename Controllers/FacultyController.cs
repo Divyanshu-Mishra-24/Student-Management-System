@@ -32,10 +32,55 @@ public class FacultyController : Controller
         }
 
         var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.UserId == userId);
-        
+
         ViewBag.FullName = faculty?.FullName ?? "Valued Faculty";
         ViewBag.Email = user.Email;
 
         return View();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Profile()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        var faculty = await _context.Faculties
+            .Include(f => f.User)
+            .FirstOrDefaultAsync(f => f.UserId == userId);
+
+        if (faculty == null)
+        {
+            return NotFound();
+        }
+
+        return View(faculty);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> MyLibrary()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        var faculty = await _context.Faculties
+            .Include(f => f.User)
+            .Include(f => f.BookIssues)
+                .ThenInclude(bi => bi.LibraryBook)
+            .FirstOrDefaultAsync(f => f.UserId == userId);
+
+        if (faculty == null)
+        {
+            return NotFound();
+        }
+
+        return View(faculty);
     }
 }

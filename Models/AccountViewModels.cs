@@ -151,6 +151,19 @@ public class CreateStudentViewModel
     [Required(ErrorMessage = "Batch is required")]
     [StringLength(50)]
     public string Batch { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Department is required")]
+    public int DepartmentId { get; set; }
+
+    public string GuardianName { get; set; } = string.Empty;
+
+    public string GuardianPhone { get; set; } = string.Empty;
+
+    public string Address { get; set; } = string.Empty;
+
+    public string Section { get; set; } = string.Empty;
+
+    public decimal CGPA { get; set; }
 }
 
 public class CreateFacultyViewModel
@@ -195,4 +208,19 @@ public class CreateFacultyViewModel
     [Required(ErrorMessage = "Batch is required")]
     [StringLength(50)]
     public string Batch { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Department is required")]
+    public int DepartmentId { get; set; }
+
+    public string Designation { get; set; } = string.Empty;
+
+    public string Specialization { get; set; } = string.Empty;
+
+    public string Address { get; set; } = string.Empty;
+
+    public decimal Salary { get; set; }
+
+    public DateTime? JoiningDate { get; set; }
+
+    public string EmploymentType { get; set; } = string.Empty;
 }

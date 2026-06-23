@@ -26,6 +26,11 @@ public class Faculty
     [StringLength(100)]
     public string Department { get; set; } = string.Empty;
 
+    public int? DepartmentId { get; set; }
+
+    [ForeignKey("DepartmentId")]
+    public Department? DepartmentRef { get; set; }
+
     [StringLength(50)]
     public string FacultyId { get; set; } = string.Empty;
 
@@ -44,5 +49,24 @@ public class Faculty
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public bool IsActive { get; set; } = true;
+
+    [StringLength(100)]
+    public string Designation { get; set; } = string.Empty;
+
+    [StringLength(100)]
+    public string Specialization { get; set; } = string.Empty;
+
+    [StringLength(250)]
+    public string Address { get; set; } = string.Empty;
+
+    [Column(TypeName = "decimal(18,2)")]
+    public decimal Salary { get; set; } = 0;
+
+    public DateTime? JoiningDate { get; set; }
+
+    [StringLength(20)]
+    public string EmploymentType { get; set; } = string.Empty;
+
+    public ICollection<BookIssue> BookIssues { get; set; } = new List<BookIssue>();
 }
 

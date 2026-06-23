@@ -9,99 +9,133 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
         <div>
             <h1 class="font-weight-bold text-white mb-1">Faculty Control Center</h1>
-            <p class="text-secondary small mb-0">Manage course catalogs, view class metrics, and review system configuration settings</p>
-        </div>
-        <div class="mt-3 mt-md-0">
-            <span class="badge badge-role bg-warning text-dark px-3 py-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-mortarboard-fill me-1" viewBox="0 0 16 16">
-                    <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.135 3.5a.5.5 0 0 0 0 .896L7.79 9.947a.5.5 0 0 0 .422 0l6.635-3.257a.5.5 0 0 0-.422-.905L8 5.433 1.636 2.31 8 5.433l6.21-3.053a.5.5 0 0 0-.422-.905z"/>
-                    <path d="M4.176 9.032a.5.5 0 0 0-.656.327 5.5 5.5 0 0 0-.12 2.78c.04.22.19.4.39.49l3.5 1.5a.5.5 0 0 0 .42 0l3.5-1.5a.5.5 0 0 0 .39-.49 5.5 5.5 0 0 0-.12-2.78.5.5 0 1 0-.962.274 4.5 4.5 0 0 1 .1 2.18l-3.008 1.29-3.007-1.29a4.5 4.5 0 0 1 .1-2.18.5.5 0 0 0-.327-.656z"/>
-                </svg>
-                Faculty Account: @fullName
-            </span>
-        </div>
-    </div>
-
-    <div class="row g-4">
-        <!-- Faculty Information -->
-        <div class="col-lg-4">
-            <div class="glass-card text-center h-100">
-                <div class="position-relative d-inline-block mx-auto mb-4">
-                    <div class="rounded-circle bg-dark border border-warning d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor" class="bi bi-mortarboard text-warning" viewBox="0 0 16 16">
-                            <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.135 3.5a.5.5 0 0 0 0 .896L7.79 9.947a.5.5 0 0 0 .422 0l6.635-3.257a.5.5 0 0 0-.422-.905L8 5.433 1.636 2.31 8 5.433l6.21-3.053a.5.5 0 0 0-.422-.905z"/>
-                        </svg>
-                    </div>
-                    <span class="position-absolute bottom-0 end-0 badge bg-success border border-dark rounded-circle p-2" style="transform: translate(-10%, -10%);">
-                        <span class="visually-hidden">Online</span>
-                    </span>
-                </div>
-                
-                <h4 class="font-weight-bold text-white mb-1">@fullName</h4>
-                <p class="text-secondary small">@email</p>
-                <hr class="border-secondary my-4" />
-                
-                <div class="text-start">
-                    <div class="mb-3">
-                        <span class="text-secondary small d-block">Department Status</span>
-                        <span class="text-warning fw-semibold">Authenticated Scholar</span>
-                    </div>
-                    <div class="mb-3">
-                        <span class="text-secondary small d-block">Assigned Role</span>
-                        <span class="badge bg-warning text-dark mt-1">Faculty</span>
-                    </div>
-                    <div>
-                        <span class="text-secondary small d-block">Domain Verification</span>
-                        <code class="text-white small">@@ddn.in Authority</code>
-                    </div>
-                </div>
+            <p class="text-secondary small mb-0">Manage course catalogs, view class metrics, and review system
+                configuration settings</p>
+            </div>
+            <div class="mt-3 mt-md-0">
+                <a asp-controller="Faculty" asp-action="Profile" class="btn btn-outline-warning rounded-circle me-2"
+                   title="View Profile">
+                    👤
+                </a>
+                <span class="badge badge-role bg-warning text-dark px-3 py-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
+                         class="bi bi-mortarboard-fill me-1" viewBox="0 0 16 16">
+                        <path
+                        d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.135 3.5a.5.5 0 0 0 0 .896L7.79 9.947a.5.5 0 0 0 .422 0l6.635-3.257a.5.5 0 0 0-.422-.905L8 5.433 1.636 2.31 8 5.433l6.21-3.053a.5.5 0 0 0-.422-.905z" />
+                        <path
+                        d="M4.176 9.032a.5.5 0 0 0-.656.327 5.5 5.5 0 0 0-.12 2.78c.04.22.19.4.39.49l3.5 1.5a.5.5 0 0 0 .42 0l3.5-1.5a.5.5 0 0 0 .39-.49 5.5 5.5 0 0 0-.12-2.78.5.5 0 1 0-.962.274 4.5 4.5 0 0 1 .1 2.18l-3.008 1.29-3.007-1.29a4.5 4.5 0 0 1 .1-2.18.5.5 0 0 0-.327-.656z" />
+                    </svg>
+                    Faculty Account: @fullName
+                </span>
             </div>
         </div>
 
-        <!-- Academic Resource Panel -->
-        <div class="col-lg-8">
-            <div class="glass-card h-100">
-                <h4 class="font-weight-bold text-white mb-4">Academic Resources & Services</h4>
-                
-                <div class="row g-4">
-                    <div class="col-md-6">
-                        <div class="stat-card border-warning">
-                            <h5 class="fw-semibold text-white mb-2">Curriculum Architect</h5>
-                            <p class="text-secondary small">Access syllabus designs, manage exam scripts, and review student telemetry charts.</p>
-                            <a class="text-warning fw-bold small text-decoration-none d-inline-flex align-items-center gap-1 mt-2" href="#">
-                                Open Catalog
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-box-arrow-up-right" viewBox="0 0 16 16">
-                                    <path fill-rule="evenodd" d="M8.636 3.5a.5.5 0 0 0-.5-.5H1.5A1.5 1.5 0 0 0 0 4.5v10A1.5 1.5 0 0 0 1.5 16h10a1.5 1.5 0 0 0 1.5-1.5V7.864a.5.5 0 0 0-1 0V14.5a.5.5 0 0 1-.5.5h-10a.5.5 0 0 1-.5-.5v-10a.5.5 0 0 1 .5-.5h6.636a.5.5 0 0 0 .5-.5"/>
-                                    <path fill-rule="evenodd" d="M16 .5a.5.5 0 0 0-.5-.5h-5a.5.5 0 0 0 0 1h3.793L6.146 9.146a.5.5 0 1 0 .708.708L15 1.707V5.5a.5.5 0 0 0 1 0z"/>
-                                </svg>
-                            </a>
+        <div class="row g-4">
+            <!-- Faculty Information -->
+            <div class="col-lg-4">
+                <div class="glass-card text-center h-100">
+                    <div class="position-relative d-inline-block mx-auto mb-4">
+                        <div class="rounded-circle bg-dark border border-warning d-flex align-items-center justify-content-center"
+                             style="width: 100px; height: 100px;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="currentColor"
+                                 class="bi bi-mortarboard text-warning" viewBox="0 0 16 16">
+                                <path
+                                d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.135 3.5a.5.5 0 0 0 0 .896L7.79 9.947a.5.5 0 0 0 .422 0l6.635-3.257a.5.5 0 0 0-.422-.905L8 5.433 1.636 2.31 8 5.433l6.21-3.053a.5.5 0 0 0-.422-.905z" />
+                            </svg>
                         </div>
+                        <span
+                            class="position-absolute bottom-0 end-0 badge bg-success border border-dark rounded-circle p-2"
+                            style="transform: translate(-10%, -10%);">
+                            <span class="visually-hidden">Online</span>
+                        </span>
                     </div>
 
-                    <div class="col-md-6">
-                        <div class="stat-card border-warning">
-                            <h5 class="fw-semibold text-white mb-2">Faculty Telemetry</h5>
-                            <p class="text-secondary small">Analyze session telemetry variables, security key lifespan, and database indexes.</p>
-                            <a class="text-warning fw-bold small text-decoration-none d-inline-flex align-items-center gap-1 mt-2" href="#">
-                                Run Diagnostics
-                                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-cpu" viewBox="0 0 16 16">
-                                    <path d="M5 0a.5.5 0 0 1 .5.5V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2h1V.5a.5.5 0 0 1 1 0V2A2.5 2.5 0 0 1 14 4.5h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14v1h1.5a.5.5 0 0 1 0 1H14a2.5 2.5 0 0 1-2.5 2.5v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14h-1v1.5a.5.5 0 0 1-1 0V14A2.5 2.5 0 0 1 2 11.5H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2v-1H.5a.5.5 0 0 1 0-1H2A2.5 2.5 0 0 1 4.5 2V.5A.5.5 0 0 1 5 0m-.5 3A1.5 1.5 0 0 0 3 4.5v7A1.5 1.5 0 0 0 4.5 13h7a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 11.5 3zM5 5h6v6H5z"/>
-                                </svg>
-                            </a>
-                        </div>
-                    </div>
+                    <h4 class="font-weight-bold text-white mb-1">@fullName</h4>
+                    <p class="text-secondary small">@email</p>
+                    <hr class="border-secondary my-4" />
 
-                    <div class="col-md-12">
-                        <div class="stat-card mt-2 border-danger">
-                            <h5 class="fw-semibold text-white mb-2">Access Control Diagnostics</h5>
-                            <p class="text-secondary small mb-3">You are logged in as a <strong>Faculty</strong> member. You are restricted from accessing administrative systems. Test the check below:</p>
-                            <a class="btn btn-secondary-custom py-2 px-3 btn-sm text-danger" asp-controller="Admin" asp-action="Index">
-                                Test Restricted Admin Panel
-                            </a>
+                    <div class="text-start">
+                        <div class="mb-3">
+                            <span class="text-secondary small d-block">Department Status</span>
+                            <span class="text-warning fw-semibold">Authenticated Scholar</span>
+                        </div>
+                        <div class="mb-3">
+                            <span class="text-secondary small d-block">Assigned Role</span>
+                            <span class="badge bg-warning text-dark mt-1">Faculty</span>
+                        </div>
+                        <div>
+                            <span class="text-secondary small d-block">Domain Verification</span>
+                            <code class="text-white small">@@ddn.in Authority</code>
                         </div>
                     </div>
                 </div>
             </div>
+
+            <!-- Attendance Card -->
+            <div class="col-lg-8">
+                <div class="glass-card h-100">
+                    <h3 class="text-white fw-bold mb-3">Attendance Management</h3>
+                    <p class="text-secondary">
+                        Mark student attendance, manage attendance records,
+                        and review batch-wise attendance reports.
+                    </p>
+
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <h5 class="text-success">4</h5>
+                            <small class="text-secondary">Assigned Batches</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <h5 class="text-white">128</h5>
+                            <small class="text-secondary">Total Students</small>
+                        </div>
+
+                        <div class="col-md-4">
+                            <h5 class="text-info">Today</h5>
+                            <small class="text-secondary">Pending Attendance</small>
+                        </div>
+                    </div>
+
+                    <a href="#" class="btn btn-outline-info mt-4">
+                        Manage Attendance
+                    </a>
+                </div>
+            </div>
+
+            <!-- Schedule Card -->
+            <div class="col-lg-4">
+                <!-- empty space below profile card -->
+            </div>
+
+            <div class="col-lg-8">
+                <div class="glass-card">
+                    <h3 class="text-white fw-bold mb-3">Schedule Management</h3>
+                    <p class="text-secondary">
+                        View assigned lectures, manage class schedules,
+                        lab sessions, and batch-wise academic timetable.
+                    </p>
+
+                    @* <div class="mt-3">
+                        <div class="d-flex justify-content-between border-bottom border-secondary py-2">
+                            <span class="text-white">09:00 AM - 10:00 AM</span>
+                            <span class="text-secondary">B.Tech CSE - Batch 2024</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between border-bottom border-secondary py-2">
+                            <span class="text-white">10:00 AM - 11:00 AM</span>
+                            <span class="text-secondary">B.Tech ECE - Batch 2023</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2">
+                            <span class="text-white">12:00 PM - 01:00 PM</span>
+                            <span class="text-secondary">Lab Session</span>
+                        </div>
+                    </div> *@
+
+                    <a href="#" class="btn btn-outline-warning mt-4">
+                        View Full Schedule
+                    </a>
+                </div>
+            </div>
         </div>
-    </div>
-</div>
