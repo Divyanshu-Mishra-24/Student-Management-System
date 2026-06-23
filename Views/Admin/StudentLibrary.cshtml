@@ -1,0 +1,93 @@
+@model havells_portal.Models.Student
+
+@{
+    ViewData["Title"] = "Student Library Records";
+}
+
+<div class="py-4">
+    <a asp-controller="Admin" asp-action="StudentDetails" asp-route-id="@Model.Id" class="btn btn-outline-secondary btn-sm mb-3">
+        Back to Student Details
+    </a>
+
+    <div class="glass-card p-4">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h2 class="text-white fw-bold mb-0">@Model.FullName</h2>
+            <div>
+                <span class="status-dot"></span>
+                <span class="cyber-status small">STUDENT LIBRARY RECORDS</span>
+            </div>
+        </div>
+
+        <p class="text-secondary small mb-4">
+            Student ID: <strong class="text-white">@Model.StudentId</strong> | 
+            Department: <strong class="text-white">@(Model.DepartmentRef?.Name ?? Model.Department)</strong>
+        </p>
+
+        <div class="table-custom-container">
+            <table class="table table-custom">
+                <thead>
+                    <tr>
+                        <th>Book Title</th>
+                        <th>Author</th>
+                        <th>ISBN</th>
+                        <th>Issue Date</th>
+                        <th>Deadline</th>
+                        <th>Return Date</th>
+                        <th>Status</th>
+                        <th>Fine</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model.BookIssues == null || !Model.BookIssues.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-4">No library records found for this student.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var issue in Model.BookIssues)
+                        {
+                            <tr>
+                                <td><strong class="text-white">@issue.LibraryBook?.Title</strong></td>
+                                <td>@issue.LibraryBook?.Author</td>
+                                <td><code class="text-info">@issue.LibraryBook?.ISBN</code></td>
+                                <td>@issue.IssueDate.ToString("dd MMM yyyy")</td>
+                                <td>@issue.DeadlineDate.ToString("dd MMM yyyy")</td>
+                                <td>
+                                    @(issue.ReturnDate.HasValue 
+                                        ? issue.ReturnDate.Value.ToString("dd MMM yyyy") 
+                                        : "Not Returned")
+                                </td>
+                                <td>
+                                    @if (issue.Status == "Returned")
+                                    {
+                                        <span class="badge bg-success text-white">Returned</span>
+                                    }
+                                    else if (issue.DeadlineDate < DateTime.UtcNow && !issue.ReturnDate.HasValue)
+                                    {
+                                        <span class="badge bg-danger text-white">Overdue</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-warning text-dark">Issued</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (issue.Fine > 0)
+                                    {
+                                        <span class="text-danger fw-bold">₹ @issue.Fine.ToString("N2")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-success">₹ 0.00</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

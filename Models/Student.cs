@@ -26,6 +26,11 @@ public class Student
     [StringLength(100)]
     public string Department { get; set; } = string.Empty;
 
+    public int? DepartmentId { get; set; }
+
+    [ForeignKey("DepartmentId")]
+    public Department? DepartmentRef { get; set; }
+
     [StringLength(50)]
     public string StudentId { get; set; } = string.Empty;
 
@@ -41,5 +46,23 @@ public class Student
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public bool IsActive { get; set; } = true;
+
+    [StringLength(100)]
+    public string GuardianName { get; set; } = string.Empty;
+
+    [StringLength(20)]
+    public string GuardianPhone { get; set; } = string.Empty;
+
+    [StringLength(250)]
+    public string Address { get; set; } = string.Empty;
+
+
+    [StringLength(50)]
+    public string Section { get; set; } = string.Empty;
+
+    [Column(TypeName = "decimal(5,2)")]
+    public decimal CGPA { get; set; } = 0;
+
+    public ICollection<BookIssue> BookIssues { get; set; } = new List<BookIssue>();
 }
 

@@ -104,13 +104,13 @@
                     <div class="form-group-custom">
                         <label class="form-label-custom">Department</label>
 
-                        <select name="Department" class="form-control form-control-custom">
+                        <select name="DepartmentId" class="form-control form-control-custom" required>
                             <option value="">-- Select Department --</option>
-                            <option value="Computer Science">Computer Science</option>
-                            <option value="Electrical Engineering">Electrical Engineering</option>
-                            <option value="Mechanical Engineering">Mechanical Engineering</option>
-                            <option value="Civil Engineering">Civil Engineering</option>
-                            <option value="Electronics">Electronics</option>
+
+                            @foreach (var dept in ViewBag.Departments)
+                            {
+                                <option value="@dept.Id">@dept.Name</option>
+                            }
                         </select>
                     </div>
                 </div>
@@ -147,6 +147,54 @@
                             <option value="Female">Female</option>
                             <option value="Other">Other</option>
                         </select>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Designation</label>
+                        <input type="text" name="Designation" class="form-control form-control-custom" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Specialization</label>
+                        <input type="text" name="Specialization" class="form-control form-control-custom" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Salary</label>
+                        <input type="number" name="Salary" step="0.01" class="form-control form-control-custom" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Joining Date</label>
+                        <input type="date" name="JoiningDate" class="form-control form-control-custom" />
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Employment Type</label>
+                        <select name="EmploymentType" class="form-control form-control-custom">
+                            <option value="">Select Type</option>
+                            <option value="Full Time">Full Time</option>
+                            <option value="Part Time">Part Time</option>
+                            <option value="Contract">Contract</option>
+                            <option value="Visiting">Visiting</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="col-md-12">
+                    <div class="form-group-custom">
+                        <label class="form-label-custom">Address</label>
+                        <textarea name="Address" class="form-control form-control-custom"></textarea>
                     </div>
                 </div>
             </div>
@@ -229,10 +277,10 @@
                                         <small class="text-muted">@faculty.User?.Email</small>
                                     </td>
                                     <td class="align-middle">@(string.IsNullOrEmpty(faculty.Department) ? "N/A" :
-                                                                                                                                                    faculty.Department)</td>
+                                                                                                                                                                                                                                    faculty.Department)</td>
                                         <td class="align-middle">
                                             <small>@(string.IsNullOrEmpty(faculty.Qualification) ? "N/A" :
-                                                                                                                                                                                faculty.Qualification)</small>
+                                                                                                                                                                                                                                                                                faculty.Qualification)</small>
                                             </td>
                                             <td class="align-middle">
                                                 @if (faculty.IsActive)

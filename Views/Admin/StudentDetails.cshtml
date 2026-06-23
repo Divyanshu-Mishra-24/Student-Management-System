@@ -1,12 +1,47 @@
 @model havells_portal.Models.Student
 
 @{
+    int calculatedSemester = 1;
+
+    if (!string.IsNullOrEmpty(Model.Batch) && Model.Batch.Length >= 4)
+    {
+        var startYearText = Model.Batch.Substring(0, 4);
+
+        if (int.TryParse(startYearText, out int startYear))
+        {
+            int currentYear = DateTime.Now.Year;
+            int yearDiff = currentYear - startYear;
+
+            calculatedSemester = (yearDiff * 2) + 1;
+
+            if (calculatedSemester < 1)
+            {
+                calculatedSemester = 1;
+            }
+
+            if (calculatedSemester > 8)
+            {
+                calculatedSemester = 8;
+            }
+        }
+    }
+}
+
+@{
     ViewData["Title"] = "Student Details";
 }
 
 <div class="py-4">
     <a asp-controller="Admin" asp-action="Students" class="btn btn-outline-secondary btn-sm mb-3">
         Back to Students
+    </a>
+
+    <a asp-controller="Admin" asp-action="EditStudent" asp-route-id="@Model.Id" class="btn btn-warning mb-3">
+        Edit Student
+    </a>
+
+    <a asp-controller="Admin" asp-action="StudentLibrary" asp-route-id="@Model.Id" class="btn btn-primary-custom mb-3 ms-2">
+        Library Details
     </a>
 
     <div class="glass-card p-4">
@@ -31,7 +66,7 @@
             </tr>
             <tr>
                 <th>Department</th>
-                <td>@Model.Department</td>
+                <td>@(Model.DepartmentRef?.Name ?? Model.Department)</td>
             </tr>
             <tr>
                 <th>Gender</th>
@@ -52,6 +87,36 @@
             <tr>
                 <th>Batch</th>
                 <td>@Model.Batch</td>
+            </tr>
+
+            <tr>
+                <th>Guardian Name</th>
+                <td>@(string.IsNullOrEmpty(Model.GuardianName) ? "N/A" : Model.GuardianName)</td>
+            </tr>
+
+            <tr>
+                <th>Guardian Phone</th>
+                <td>@(string.IsNullOrEmpty(Model.GuardianPhone) ? "N/A" : Model.GuardianPhone)</td>
+            </tr>
+
+            <tr>
+                <th>Address</th>
+                <td>@(string.IsNullOrEmpty(Model.Address) ? "N/A" : Model.Address)</td>
+            </tr>
+
+            <tr>
+                <th>Semester</th>
+                <td>@calculatedSemester</td>
+            </tr>
+
+            <tr>
+                <th>Section</th>
+                <td>@(string.IsNullOrEmpty(Model.Section) ? "N/A" : Model.Section)</td>
+            </tr>
+
+            <tr>
+                <th>CGPA</th>
+                <td>@Model.CGPA</td>
             </tr>
         </table>
     </div>

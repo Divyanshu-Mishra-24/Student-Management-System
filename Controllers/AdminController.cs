@@ -126,9 +126,20 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Students()
     {
-        var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
+        var students = await _context.Students
+            .Include(s => s.User)
+            .Include(s => s.DepartmentRef)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+
+        ViewBag.Departments = await _context.Departments
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Name)
+            .ToListAsync();
+
         ViewBag.TotalStudents = students.Count;
         ViewBag.ActiveStudents = students.Count(s => s.IsActive);
+
         return View(students);
     }
 
@@ -142,6 +153,12 @@ public class AdminController : Controller
         if (!emailLower.Contains("@user.in"))
         {
             ModelState.AddModelError("Email", "Student accounts must have an email containing @user.in");
+        }
+
+        var department = await _context.Departments.FindAsync(model.DepartmentId);
+        if (department == null)
+        {
+            ModelState.AddModelError("DepartmentId", "Invalid department selected.");
         }
 
         if (!ModelState.IsValid)
@@ -182,10 +199,18 @@ public class AdminController : Controller
                 UserId = user.Id,
                 FullName = model.FullName,
                 Phone = model.Phone,
-                Department = model.Department,
+                DepartmentId = model.DepartmentId,
+                Department = department?.Name ?? "",
                 Batch = model.Batch,
                 StudentId = model.StudentId,
                 Gender = model.Gender,
+
+                GuardianName = model.GuardianName,
+                GuardianPhone = model.GuardianPhone,
+                Address = model.Address,
+                Section = model.Section,
+                CGPA = model.CGPA,
+
                 OrganizationId = 1,
                 CreatedAt = DateTime.UtcNow,
                 IsActive = true
@@ -212,9 +237,20 @@ public class AdminController : Controller
     [HttpGet]
     public async Task<IActionResult> Faculties()
     {
-        var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
+        var faculties = await _context.Faculties
+            .Include(f => f.User)
+            .Include(f => f.DepartmentRef)
+            .OrderByDescending(f => f.CreatedAt)
+            .ToListAsync();
+
+        ViewBag.Departments = await _context.Departments
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Name)
+            .ToListAsync();
+
         ViewBag.TotalFaculties = faculties.Count;
         ViewBag.ActiveFaculties = faculties.Count(f => f.IsActive);
+
         return View(faculties);
     }
 
@@ -230,6 +266,11 @@ public class AdminController : Controller
             ModelState.AddModelError("Email", "Faculty accounts must have an email containing @ddn.in");
         }
 
+        var department = await _context.Departments.FindAsync(model.DepartmentId);
+        if (department == null)
+        {
+            ModelState.AddModelError("DepartmentId", "Invalid department selected.");
+        }
         if (!ModelState.IsValid)
         {
             var faculties = await _context.Faculties.Include(f => f.User).OrderByDescending(f => f.CreatedAt).ToListAsync();
@@ -268,14 +309,21 @@ public class AdminController : Controller
                 UserId = user.Id,
                 FullName = model.FullName,
                 Phone = model.Phone,
-                Department = model.Department,
+                DepartmentId = model.DepartmentId,
+                Department = department?.Name ?? "",
                 Batch = model.Batch,
                 FacultyId = model.FacultyId,
                 Gender = model.Gender,
                 Qualification = model.Qualification,
                 OrganizationId = 1,
                 CreatedAt = DateTime.UtcNow,
-                IsActive = true
+                IsActive = true,
+                Designation = model.Designation,
+                Specialization = model.Specialization,
+                Address = model.Address,
+                Salary = model.Salary,
+                JoiningDate = model.JoiningDate,
+                EmploymentType = model.EmploymentType,
             };
 
             _context.Faculties.Add(faculty);
@@ -313,6 +361,123 @@ public class AdminController : Controller
     {
         var faculty = await _context.Faculties
             .Include(f => f.User)
+            .FirstOrDefaultAsync(f => f.Id == id);
+
+        if (faculty == null)
+        {
+            return NotFound();
+        }
+
+        return View(faculty);
+    }
+
+    // ===================== Student Edit =====================
+
+    [HttpGet]
+    public async Task<IActionResult> EditStudent(int id)
+    {
+        var student = await _context.Students
+            .Include(s => s.User)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (student == null) return NotFound();
+
+        return View(student);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditStudent(Student model)
+    {
+        var student = await _context.Students.FindAsync(model.Id);
+
+        if (student == null) return NotFound();
+
+        student.FullName = model.FullName;
+        student.Phone = model.Phone;
+        student.Department = model.Department;
+        student.Batch = model.Batch;
+        student.StudentId = model.StudentId;
+        student.Gender = model.Gender;
+        student.OrganizationId = model.OrganizationId;
+        student.IsActive = model.IsActive;
+        student.GuardianName = model.GuardianName;
+        student.GuardianPhone = model.GuardianPhone;
+        student.Address = model.Address;
+        student.Section = model.Section;
+        student.CGPA = model.CGPA;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("StudentDetails", new { id = student.Id });
+    }
+
+    // ===================== FACULTY Edit =====================
+    [HttpGet]
+    public async Task<IActionResult> EditFaculty(int id)
+    {
+        var faculty = await _context.Faculties
+            .Include(f => f.User)
+            .FirstOrDefaultAsync(f => f.Id == id);
+
+        if (faculty == null) return NotFound();
+
+        return View(faculty);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditFaculty(Faculty model)
+    {
+        var faculty = await _context.Faculties.FindAsync(model.Id);
+
+        if (faculty == null) return NotFound();
+
+        faculty.FullName = model.FullName;
+        faculty.Phone = model.Phone;
+        faculty.Department = model.Department;
+        faculty.Batch = model.Batch;
+        faculty.FacultyId = model.FacultyId;
+        faculty.Gender = model.Gender;
+        faculty.Qualification = model.Qualification;
+        faculty.OrganizationId = model.OrganizationId;
+        faculty.IsActive = model.IsActive;
+        faculty.Designation = model.Designation;
+        faculty.Specialization = model.Specialization;
+        faculty.Address = model.Address;
+        faculty.Salary = model.Salary;
+        faculty.JoiningDate = model.JoiningDate;
+        faculty.EmploymentType = model.EmploymentType;
+
+        await _context.SaveChangesAsync();
+
+        return RedirectToAction("FacultyDetails", new { id = faculty.Id });
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> StudentLibrary(int id)
+    {
+        var student = await _context.Students
+            .Include(s => s.User)
+            .Include(s => s.BookIssues)
+                .ThenInclude(bi => bi.LibraryBook)
+            .FirstOrDefaultAsync(s => s.Id == id);
+
+        if (student == null)
+        {
+            return NotFound();
+        }
+
+        return View(student);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> FacultyLibrary(int id)
+    {
+        var faculty = await _context.Faculties
+            .Include(f => f.User)
+            .Include(f => f.BookIssues)
+                .ThenInclude(bi => bi.LibraryBook)
             .FirstOrDefaultAsync(f => f.Id == id);
 
         if (faculty == null)

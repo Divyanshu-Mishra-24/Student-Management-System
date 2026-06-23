@@ -9,6 +9,14 @@
         Back to Faculties
     </a>
 
+    <a asp-controller="Admin" asp-action="EditFaculty" asp-route-id="@Model.Id" class="btn btn-warning mb-3">
+        Edit Faculty
+    </a>
+
+    <a asp-controller="Admin" asp-action="FacultyLibrary" asp-route-id="@Model.Id" class="btn btn-primary-custom mb-3 ms-2">
+        Library Details
+    </a>
+
     <div class="glass-card p-4">
         <h2 class="text-white fw-bold mb-3">@Model.FullName</h2>
 
@@ -31,7 +39,7 @@
             </tr>
             <tr>
                 <th>Department</th>
-                <td>@Model.Department</td>
+                <td>@(Model.DepartmentRef?.Name ?? Model.Department)</td>
             </tr>
             <tr>
                 <th>Gender</th>
@@ -56,6 +64,34 @@
             <tr>
                 <th>Assigned Batch</th>
                 <td>@Model.Batch</td>
+            </tr>
+            <tr>
+                <th>Designation</th>
+                <td>@(string.IsNullOrEmpty(Model.Designation) ? "N/A" : Model.Designation)</td>
+            </tr>
+
+            <tr>
+                <th>Specialization</th>
+                <td>@(string.IsNullOrEmpty(Model.Specialization) ? "N/A" : Model.Specialization)</td>
+            </tr>
+
+            <tr>
+                <th>Salary</th>
+                <td>₹ @Model.Salary.ToString("N2")</td>
+            </tr>
+
+            <tr>
+                <th>Joining Date</th>
+                <td>
+                    @(Model.JoiningDate.HasValue
+                        ? Model.JoiningDate.Value.ToString("dd MMM yyyy")
+                        : "N/A")
+                </td>
+            </tr>
+
+            <tr>
+                <th>Employment Type</th>
+                <td>@(string.IsNullOrEmpty(Model.EmploymentType) ? "N/A" : Model.EmploymentType)</td>
             </tr>
         </table>
     </div>

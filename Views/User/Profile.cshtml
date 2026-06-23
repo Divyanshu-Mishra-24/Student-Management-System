@@ -1,0 +1,24 @@
+@model havells_portal.Models.Student
+
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="container py-4">
+    <a asp-action="Index" class="btn btn-secondary mb-3">Back</a>
+    <a asp-action="MyLibrary" class="btn btn-primary-custom mb-3 ms-2">My Library Records</a>
+
+    <div class="glass-card p-4">
+        <h2 class="text-white mb-3">@Model.FullName</h2>
+
+        <table class="table table-dark table-bordered">
+            <tr><th>Email</th><td>@Model.User?.Email</td></tr>
+            <tr><th>Student ID</th><td>@Model.StudentId</td></tr>
+            <tr><th>Phone</th><td>@Model.Phone</td></tr>
+            <tr><th>Department</th><td>@Model.Department</td></tr>
+            <tr><th>Batch</th><td>@Model.Batch</td></tr>
+            <tr><th>Gender</th><td>@Model.Gender</td></tr>
+            <tr><th>Status</th><td>@(Model.IsActive ? "Active" : "Inactive")</td></tr>
+        </table>
+    </div>
+</div>

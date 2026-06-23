@@ -14,6 +14,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Student> Students { get; set; }
     public DbSet<Faculty> Faculties { get; set; }
     public DbSet<Admin> Admins { get; set; }
+    public DbSet<Department> Departments { get; set; }
+    public DbSet<LibraryBook> LibraryBooks { get; set; }
+    public DbSet<BookIssue> BookIssues { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -50,5 +53,45 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<Admin>()
             .HasIndex(a => a.UserId)
             .IsUnique();
+
+        modelBuilder.Entity<Department>().ToTable("tblDepartment");
+
+        modelBuilder.Entity<Department>()
+            .HasIndex(d => d.Code)
+            .IsUnique();
+
+        modelBuilder.Entity<Student>()
+            .HasOne(s => s.DepartmentRef)
+            .WithMany(d => d.Students)
+            .HasForeignKey(s => s.DepartmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Faculty>()
+            .HasOne(f => f.DepartmentRef)
+            .WithMany(d => d.Faculties)
+            .HasForeignKey(f => f.DepartmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        // Map library entities
+        modelBuilder.Entity<LibraryBook>().ToTable("tblLibraryBook");
+        modelBuilder.Entity<BookIssue>().ToTable("tblBookIssue");
+
+        modelBuilder.Entity<BookIssue>()
+            .HasOne(bi => bi.Student)
+            .WithMany(s => s.BookIssues)
+            .HasForeignKey(bi => bi.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<BookIssue>()
+            .HasOne(bi => bi.Faculty)
+            .WithMany(f => f.BookIssues)
+            .HasForeignKey(bi => bi.FacultyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<BookIssue>()
+            .HasOne(bi => bi.LibraryBook)
+            .WithMany()
+            .HasForeignKey(bi => bi.LibraryBookId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }
