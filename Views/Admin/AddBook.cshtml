@@ -1,0 +1,75 @@
+@model havells_portal.Models.LibraryBook
+
+@{
+    ViewData["Title"] = "Add Book";
+}
+
+<div class="glass-card">
+    <h2 class="cyber-title">Add Book</h2>
+    <p class="text-muted">Create a new library inventory record.</p>
+
+    <form asp-action="AddBook" method="post">
+        @Html.AntiForgeryToken()
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Title" class="form-label-custom"></label>
+                <input asp-for="Title" class="form-control form-control-custom" />
+                <span asp-validation-for="Title" class="text-danger-custom"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Author" class="form-label-custom"></label>
+                <input asp-for="Author" class="form-control form-control-custom" />
+                <span asp-validation-for="Author" class="text-danger-custom"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="ISBN" class="form-label-custom"></label>
+                <input asp-for="ISBN" class="form-control form-control-custom" />
+                <span asp-validation-for="ISBN" class="text-danger-custom"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Category" class="form-label-custom"></label>
+                <input asp-for="Category" class="form-control form-control-custom" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="Publisher" class="form-label-custom"></label>
+                <input asp-for="Publisher" class="form-control form-control-custom" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="PublishedYear" class="form-label-custom"></label>
+                <input asp-for="PublishedYear" type="number" class="form-control form-control-custom" />
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="TotalCopies" class="form-label-custom"></label>
+                <input asp-for="TotalCopies" type="number" min="1" class="form-control form-control-custom" />
+                <span asp-validation-for="TotalCopies" class="text-danger-custom"></span>
+            </div>
+
+            <div class="col-md-6 mb-3">
+                <label asp-for="AvailableCopies" class="form-label-custom"></label>
+                <input asp-for="AvailableCopies" type="number" min="0" class="form-control form-control-custom" />
+                <span asp-validation-for="AvailableCopies" class="text-danger-custom"></span>
+            </div>
+
+            <div class="col-md-6 mb-3 form-check">
+                <input asp-for="IsActive" class="form-check-input" />
+                <label asp-for="IsActive" class="form-check-label text-light"></label>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-3">
+            <button type="submit" class="btn btn-primary-custom">Save Book</button>
+            <a asp-action="LibraryBooks" class="btn btn-secondary-custom">Back</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

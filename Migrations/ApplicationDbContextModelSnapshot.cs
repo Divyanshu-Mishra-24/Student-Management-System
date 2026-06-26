@@ -83,7 +83,7 @@ namespace havells_portal.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("DeadlineDate")
+                    b.Property<DateTime?>("DeadlineDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int?>("FacultyId")
@@ -92,19 +92,24 @@ namespace havells_portal.Migrations
                     b.Property<decimal>("Fine")
                         .HasColumnType("decimal(18,2)");
 
-                    b.Property<DateTime>("IssueDate")
+                    b.Property<DateTime?>("IssueDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("LibraryBookId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Remarks")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("RequestDate")
+                        .HasColumnType("datetime2");
 
                     b.Property<DateTime?>("ReturnDate")
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<int?>("StudentId")
                         .HasColumnType("int");
@@ -256,15 +261,40 @@ namespace havells_portal.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("AvailableCopies")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ISBN")
                         .IsRequired()
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("PublishedYear")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Publisher")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("TotalCopies")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
@@ -410,7 +440,7 @@ namespace havells_portal.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("havells_portal.Models.LibraryBook", "LibraryBook")
-                        .WithMany()
+                        .WithMany("BookIssues")
                         .HasForeignKey("LibraryBookId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -471,6 +501,11 @@ namespace havells_portal.Migrations
                 });
 
             modelBuilder.Entity("havells_portal.Models.Faculty", b =>
+                {
+                    b.Navigation("BookIssues");
+                });
+
+            modelBuilder.Entity("havells_portal.Models.LibraryBook", b =>
                 {
                     b.Navigation("BookIssues");
                 });

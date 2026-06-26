@@ -1,0 +1,60 @@
+@model IEnumerable<havells_portal.Models.BookIssue>
+
+@{
+    ViewData["Title"] = "Issued Books";
+}
+
+<div class="glass-card">
+    <h2 class="cyber-title">Issued Books</h2>
+    <p class="text-muted">Track issued, returned and overdue books.</p>
+
+    <div class="table-custom-container">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Issued To</th>
+                    <th>Role</th>
+                    <th>Issue Date</th>
+                    <th>Deadline</th>
+                    <th>Return Date</th>
+                    <th>Fine</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var issue in Model)
+                {
+                    <tr>
+                        <td>@issue.LibraryBook?.Title</td>
+                        <td>@(issue.Student != null ? issue.Student.FullName : issue.Faculty?.FullName)</td>
+                        <td>@(issue.Student != null ? "Student" : "Faculty")</td>
+                        <td>@(issue.IssueDate?.ToString("dd MMM yyyy") ?? "Not issued")</td>
+                        <td>@(issue.DeadlineDate?.ToString("dd MMM yyyy") ?? "Not assigned")</td>
+                        <td>@(issue.ReturnDate?.ToString("dd MMM yyyy") ?? "Not returned")</td>
+                        <td>₹@issue.Fine</td>
+                        <td>@issue.Status</td>
+                        <td>
+                            @if (issue.Status == "Approved")
+                            {
+                                <form asp-action="ReturnBook" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="id" value="@issue.Id" />
+                                    <button class="btn btn-sm btn-primary-custom" type="submit">
+                                        Return
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Completed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

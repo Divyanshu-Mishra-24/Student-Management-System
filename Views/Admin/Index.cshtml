@@ -9,16 +9,33 @@
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
         <div>
             <h1 class="font-weight-bold text-white mb-1">Admin Control Center</h1>
-            <p class="text-secondary small mb-0">System configuration, identity registry, and security policy management</p>
+            <p class="text-secondary small mb-0">System configuration, identity registry, and security policy management
+            </p>
         </div>
         <div class="mt-3 mt-md-0">
             <span class="badge badge-role badge-admin px-3 py-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-shield-check me-1" viewBox="0 0 16 16">
-                    <path d="M5.338 1.59a61 61 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a1 1 0 0 0 .58 0 8 8 0 0 0 .294-.12c.24-.112.547-.288.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM7.5 8.932l.832-.832a.5.5 0 0 1 .708.708l-1.186 1.187a.5.5 0 0 1-.708 0l-.832-.832a.5.5 0 0 1 .708-.708z"/>
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
+                     class="bi bi-shield-check me-1" viewBox="0 0 16 16">
+                    <path
+                    d="M5.338 1.59a61 61 0 0 0-2.837.856.481.481 0 0 0-.328.39c-.554 4.157.726 7.19 2.253 9.188a10.7 10.7 0 0 0 2.287 2.233c.346.244.652.42.893.533.12.057.218.095.293.118a1 1 0 0 0 .58 0 8 8 0 0 0 .294-.12c.24-.112.547-.288.893-.533a10.7 10.7 0 0 0 2.287-2.233c1.527-1.997 2.807-5.031 2.253-9.188a.48.48 0 0 0-.328-.39c-.651-.213-1.75-.56-2.837-.855C9.552 1.29 8.531 1.067 8 1.067c-.53 0-1.552.223-2.662.524zM7.5 8.932l.832-.832a.5.5 0 0 1 .708.708l-1.186 1.187a.5.5 0 0 1-.708 0l-.832-.832a.5.5 0 0 1 .708-.708z" />
                 </svg>
                 Active Session: @currentEmail
             </span>
         </div>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+        <a asp-controller="Admin" asp-action="LibraryBooks" class="btn btn-primary-custom">
+            📚 Library Books
+        </a>
+
+        <a asp-controller="Admin" asp-action="IssueRequests" class="btn btn-secondary-custom">
+            🕓 Pending Requests
+        </a>
+
+        <a asp-controller="Admin" asp-action="IssuedBooks" class="btn btn-secondary-custom">
+            ✅ Issued Books
+        </a>
     </div>
 
     <!-- Metric Cards (4 Columns) -->
@@ -58,8 +75,10 @@
         <div class="col-md-6 col-lg-4">
             <a href="@Url.Action("Students", "Admin")" class="action-card text-decoration-none">
                 <div class="action-card-inner">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-people-fill mb-3" viewBox="0 0 16 16">
-                        <path d="M7 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm4-6a.999.999 0 0 0-.957.658l-1.346 2.487a.25.25 0 0 0 .205.37h.994a.25.25 0 0 0 .224-.141l.894-1.79a.25.25 0 0 0-.224-.409h-.6a.25.25 0 0 1-.224-.141L8.046 6.75a.999.999 0 0 0-.997-.092ZM15 12.496c0 .527-.176 1.074-.513 1.48a3.498 3.498 0 0 1-2.965 1.524 3.498 3.498 0 0 1-2.965-1.524c-.337-.406-.513-.953-.513-1.48V11a.5.5 0 0 1 1 0v1.496c0 .276.089.552.267.773a2.5 2.5 0 0 0 4.422 0c.178-.221.267-.497.267-.773V11a.5.5 0 0 1 1 0v1.496Z"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor"
+                         class="bi bi-people-fill mb-3" viewBox="0 0 16 16">
+                        <path
+                        d="M7 14s1 0 1-1-1-4-5-4-5 3-5 4 1 1 1 1h8zm4-6a.999.999 0 0 0-.957.658l-1.346 2.487a.25.25 0 0 0 .205.37h.994a.25.25 0 0 0 .224-.141l.894-1.79a.25.25 0 0 0-.224-.409h-.6a.25.25 0 0 1-.224-.141L8.046 6.75a.999.999 0 0 0-.997-.092ZM15 12.496c0 .527-.176 1.074-.513 1.48a3.498 3.498 0 0 1-2.965 1.524 3.498 3.498 0 0 1-2.965-1.524c-.337-.406-.513-.953-.513-1.48V11a.5.5 0 0 1 1 0v1.496c0 .276.089.552.267.773a2.5 2.5 0 0 0 4.422 0c.178-.221.267-.497.267-.773V11a.5.5 0 0 1 1 0v1.496Z" />
                     </svg>
                     <h5 class="text-white fw-bold">Student Management</h5>
                     <p class="text-secondary small mb-0">Create and manage student accounts</p>
@@ -69,8 +88,10 @@
         <div class="col-md-6 col-lg-4">
             <a href="@Url.Action("Faculties", "Admin")" class="action-card text-decoration-none">
                 <div class="action-card-inner">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" class="bi bi-mortarboard-fill mb-3" viewBox="0 0 16 16">
-                        <path d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.905 3.971A.5.5 0 0 0 0 6.794V7.5a.5.5 0 0 0 .5.5h.798l.5 2.5a.5.5 0 0 0 .006.054l.005.012.002.001h.9l.5-2.5h.793a.5.5 0 0 0 .5-.5v-.706zM4.575 15.551c.75.744 1.56 1.261 2.487 1.262.933 0 1.762-.518 2.517-1.262.235-.235.4-.503.457-.852H4.117c.057.349.222.617.458.852z"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor"
+                         class="bi bi-mortarboard-fill mb-3" viewBox="0 0 16 16">
+                        <path
+                        d="M8.211 2.047a.5.5 0 0 0-.422 0l-7.905 3.971A.5.5 0 0 0 0 6.794V7.5a.5.5 0 0 0 .5.5h.798l.5 2.5a.5.5 0 0 0 .006.054l.005.012.002.001h.9l.5-2.5h.793a.5.5 0 0 0 .5-.5v-.706zM4.575 15.551c.75.744 1.56 1.261 2.487 1.262.933 0 1.762-.518 2.517-1.262.235-.235.4-.503.457-.852H4.117c.057.349.222.617.458.852z" />
                     </svg>
                     <h5 class="text-white fw-bold">Faculty Management</h5>
                     <p class="text-secondary small mb-0">Create and manage faculty accounts</p>
@@ -84,9 +105,11 @@
         <div class="d-flex justify-content-between align-items-center mb-4">
             <div>
                 <h4 class="font-weight-bold text-white mb-1">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-person-plus-fill me-2" viewBox="0 0 16 16">
-                        <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/>
-                        <path fill-rule="evenodd" d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5z"/>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                         class="bi bi-person-plus-fill me-2" viewBox="0 0 16 16">
+                        <path d="M1 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H1zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6z" />
+                        <path fill-rule="evenodd"
+                              d="M13.5 5a.5.5 0 0 1 .5.5V7h1.5a.5.5 0 0 1 0 1H14v1.5a.5.5 0 0 1-1 0V8h-1.5a.5.5 0 0 1 0-1H13V5.5a.5.5 0 0 1 .5-.5z" />
                     </svg>
                     Assign New Account
                 </h4>
@@ -97,8 +120,10 @@
         @if (TempData["SuccessMessage"] != null)
         {
             <div class="alert alert-custom-success mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16">
-                    <path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.061L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z"/>
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                     class="bi bi-check-circle-fill me-2" viewBox="0 0 16 16">
+                    <path
+                    d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zm-3.97-3.03a.75.75 0 0 0-1.08.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.061L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-.01-1.05z" />
                 </svg>
                 @TempData["SuccessMessage"]
             </div>
@@ -111,140 +136,147 @@
                 <div class="col-md-6">
                     <div class="form-group-custom">
                         <label class="form-label-custom">Email Address *</label>
-                        <input type="email" name="Email" class="form-control form-control-custom" placeholder="e.g., johndoe@ddn.in" required />
-                        <small class="text-secondary">Must match role domain (@@admin.in for Admin, @@ddn.in for Faculty, @@user.in for User)</small>
+                        <input type="email" name="Email" class="form-control form-control-custom"
+                               placeholder="e.g., johndoe@ddn.in" required />
+                        <small class="text-secondary">Must match role domain (@@admin.in for Admin, @@ddn.in for
+                            Faculty, @@user.in for User)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Select Role *</label>
+                            <select name="Role" class="form-control form-control-custom" required>
+                                <option value="">-- Select Role --</option>
+                                <option value="Faculty">Faculty</option>
+                                <option value="User">User</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-6">
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Select Role *</label>
-                        <select name="Role" class="form-control form-control-custom" required>
-                            <option value="">-- Select Role --</option>
-                            <option value="Faculty">Faculty</option>
-                            <option value="User">User</option>
-                            <option value="Admin">Admin</option>
-                        </select>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="form-group-custom">
+                            <label class="form-label-custom">Temporary Password *</label>
+                            <input type="password" name="TemporaryPassword" class="form-control form-control-custom"
+                                   placeholder="Min 12 chars with uppercase, lowercase, number, special char" required />
+                            <small class="text-secondary">User will be prompted to complete their profile on first
+                                login</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary-custom px-4 py-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                             class="bi bi-plus-circle me-2" viewBox="0 0 16 16">
+                            <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z" />
+                            <path
+                            d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z" />
+                        </svg>
+                        Create & Assign Account
+                    </button>
+                </form>
+            </div>
+
+            <!-- Database Accounts Table -->
+            <div class="glass-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h4 class="font-weight-bold text-white mb-1">User Identity Registry</h4>
+                        <p class="text-secondary small mb-0">Persistent storage records inside Docker SQL Server [tblUser]</p>
                     </div>
                 </div>
-            </div>
 
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="form-group-custom">
-                        <label class="form-label-custom">Temporary Password *</label>
-                        <input type="password" name="TemporaryPassword" class="form-control form-control-custom" placeholder="Min 12 chars with uppercase, lowercase, number, special char" required />
-                        <small class="text-secondary">User will be prompted to complete their profile on first login</small>
-                    </div>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary-custom px-4 py-2">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-plus-circle me-2" viewBox="0 0 16 16">
-                    <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
-                    <path d="M8 4a.5.5 0 0 1 .5.5v3h3a.5.5 0 0 1 0 1h-3v3a.5.5 0 0 1-1 0v-3h-3a.5.5 0 0 1 0-1h3v-3A.5.5 0 0 1 8 4z"/>
-                </svg>
-                Create & Assign Account
-            </button>
-        </form>
-    </div>
-
-    <!-- Database Accounts Table -->
-    <div class="glass-card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="font-weight-bold text-white mb-1">User Identity Registry</h4>
-                <p class="text-secondary small mb-0">Persistent storage records inside Docker SQL Server [tblUser]</p>
-            </div>
-        </div>
-
-        <div class="table-responsive table-custom-container">
-            <table class="table table-custom align-middle">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Full Name</th>
-                        <th>Registered Email</th>
-                        <th>Database Role</th>
-                        <th>Secure Password Hash (SHA256/Bcrypt)</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (Model != null && Model.Any())
-                    {
-                        @foreach (var user in Model)
-                        {
+                <div class="table-responsive table-custom-container">
+                    <table class="table table-custom align-middle">
+                        <thead>
                             <tr>
-                                <td class="text-secondary fw-bold">#@user.Id</td>
-                                <td>
-                                    <div class="fw-semibold text-white">@((ViewBag.UserNames as Dictionary<int, string>)?[user.Id] ?? "Pending Registration")</div>
-                                </td>
-                                <td>
-                                    <code class="text-secondary">@user.Email</code>
-                                </td>
-                                <td>
-                                    @if (user.Role == "Admin")
-                                    {
-                                        <span class="badge badge-role badge-admin">Admin</span>
-                                    }
-                                    else if (user.Role == "Faculty")
-                                    {
-                                        <span class="badge badge-role bg-warning text-dark">Faculty</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge badge-role badge-user">User</span>
-                                    }
-                                </td>
-                                <td>
-                                    <code class="small text-muted" title="@user.Password">
-                                        @(user.Password.Length > 30 ? user.Password.Substring(0, 30) + "..." : user.Password)
-                                    </code>
-                                </td>
+                                <th>ID</th>
+                                <th>Full Name</th>
+                                <th>Registered Email</th>
+                                <th>Database Role</th>
+                                <th>Secure Password Hash (SHA256/Bcrypt)</th>
                             </tr>
-                        }
-                    }
+                        </thead>
+                        <tbody>
+                            @if (Model != null && Model.Any())
+                            {
+                                @foreach (var user in Model)
+                                {
+                                    <tr>
+                                        <td class="text-secondary fw-bold">#@user.Id</td>
+                                        <td>
+                                            <div class="fw-semibold text-white">@((ViewBag.UserNames as Dictionary<int,
+                                                                                string>)?[user.Id] ?? "Pending Registration")</div>
+                                            </td>
+                                            <td>
+                                                <code class="text-secondary">@user.Email</code>
+                                            </td>
+                                            <td>
+                                                @if (user.Role == "Admin")
+                                                {
+                                                    <span class="badge badge-role badge-admin">Admin</span>
+                                                }
+                                                else if (user.Role == "Faculty")
+                                                {
+                                                    <span class="badge badge-role bg-warning text-dark">Faculty</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge badge-role badge-user">User</span>
+                                                }
+                                            </td>
+                                            <td>
+                                                <code class="small text-muted" title="@user.Password">
+                                                    @(user.Password.Length > 30 ? user.Password.Substring(0, 30) + "..." : user.Password)
+                                                </code>
+                                            </td>
+                                        </tr>
+                                    }
+                                }
                     else
-                    {
-                        <tr>
-                            <td colspan="5" class="text-center py-4 text-secondary">
-                                No registered identities found in the database registry.
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
+                                {
+                                    <tr>
+                                        <td colspan="5" class="text-center py-4 text-secondary">
+                                            No registered identities found in the database registry.
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-<style>
-    .action-card {
-        display: block;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 12px;
-        padding: 24px;
-        transition: all 0.3s ease;
-        height: 100%;
-    }
+            <style>
+                .action-card {
+                    display: block;
+                    background: rgba(255, 255, 255, 0.05);
+                    border: 1px solid rgba(255, 255, 255, 0.1);
+                    border-radius: 12px;
+                    padding: 24px;
+                    transition: all 0.3s ease;
+                    height: 100%;
+                }
 
-    .action-card:hover {
-        background: rgba(255, 255, 255, 0.1);
-        border-color: rgba(255, 255, 255, 0.2);
-        transform: translateY(-4px);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-    }
+                .action-card:hover {
+                    background: rgba(255, 255, 255, 0.1);
+                    border-color: rgba(255, 255, 255, 0.2);
+                    transform: translateY(-4px);
+                    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+                }
 
-    .action-card-inner {
-        text-align: center;
-    }
+                .action-card-inner {
+                    text-align: center;
+                }
 
-    .action-card svg {
-        color: #0d6efd;
-        transition: color 0.3s ease;
-    }
+                .action-card svg {
+                    color: #0d6efd;
+                    transition: color 0.3s ease;
+                }
 
-    .action-card:hover svg {
-        color: #0b5ed7;
-    }
-</style>
+                .action-card:hover svg {
+                    color: #0b5ed7;
+                }
+            </style>

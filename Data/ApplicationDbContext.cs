@@ -77,6 +77,12 @@ public class ApplicationDbContext : DbContext
         modelBuilder.Entity<BookIssue>().ToTable("tblBookIssue");
 
         modelBuilder.Entity<BookIssue>()
+    .HasOne(bi => bi.LibraryBook)
+    .WithMany(b => b.BookIssues)
+    .HasForeignKey(bi => bi.LibraryBookId)
+    .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<BookIssue>()
             .HasOne(bi => bi.Student)
             .WithMany(s => s.BookIssues)
             .HasForeignKey(bi => bi.StudentId)
@@ -86,12 +92,6 @@ public class ApplicationDbContext : DbContext
             .HasOne(bi => bi.Faculty)
             .WithMany(f => f.BookIssues)
             .HasForeignKey(bi => bi.FacultyId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<BookIssue>()
-            .HasOne(bi => bi.LibraryBook)
-            .WithMany()
-            .HasForeignKey(bi => bi.LibraryBookId)
             .OnDelete(DeleteBehavior.Restrict);
     }
 }

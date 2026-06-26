@@ -487,4 +487,174 @@ public class AdminController : Controller
 
         return View(faculty);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> LibraryBooks()
+    {
+        var books = await _context.LibraryBooks.OrderBy(b => b.Title).ToListAsync();
+        return View(books);
+    }
+
+    [HttpGet]
+    public IActionResult AddBook()
+    {
+        return View(new LibraryBook { TotalCopies = 1, AvailableCopies = 1, IsActive = true });
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddBook(LibraryBook model)
+    {
+        if (model.AvailableCopies > model.TotalCopies)
+            ModelState.AddModelError("AvailableCopies", "Available copies cannot exceed total copies.");
+
+        if (!ModelState.IsValid) return View(model);
+
+        model.CreatedAt = DateTime.UtcNow;
+        _context.LibraryBooks.Add(model);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Book added successfully.";
+        return RedirectToAction(nameof(LibraryBooks));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EditBook(int id)
+    {
+        var book = await _context.LibraryBooks.FindAsync(id);
+        if (book == null) return NotFound();
+
+        return View(book);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> EditBook(LibraryBook model)
+    {
+        if (model.AvailableCopies > model.TotalCopies)
+            ModelState.AddModelError("AvailableCopies", "Available copies cannot exceed total copies.");
+
+        if (!ModelState.IsValid) return View(model);
+
+        var book = await _context.LibraryBooks.FindAsync(model.Id);
+        if (book == null) return NotFound();
+
+        book.Title = model.Title;
+        book.Author = model.Author;
+        book.ISBN = model.ISBN;
+        book.Category = model.Category;
+        book.Publisher = model.Publisher;
+        book.PublishedYear = model.PublishedYear;
+        book.TotalCopies = model.TotalCopies;
+        book.AvailableCopies = model.AvailableCopies;
+        book.IsActive = model.IsActive;
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Book updated successfully.";
+        return RedirectToAction(nameof(LibraryBooks));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> IssueRequests()
+    {
+        var requests = await _context.BookIssues
+            .Include(i => i.LibraryBook)
+            .Include(i => i.Student)
+            .Include(i => i.Faculty)
+            .Where(i => i.Status == "Pending")
+            .OrderByDescending(i => i.RequestDate)
+            .ToListAsync();
+
+        return View(requests);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ApproveIssue(int id)
+    {
+        var issue = await _context.BookIssues
+            .Include(i => i.LibraryBook)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (issue == null) return NotFound();
+
+        var book = issue.LibraryBook;
+
+        if (book == null || book.AvailableCopies <= 0)
+        {
+            TempData["ErrorMessage"] = "Book is not available.";
+            return RedirectToAction(nameof(IssueRequests));
+        }
+
+        book.AvailableCopies -= 1;
+        issue.Status = "Approved";
+        issue.IssueDate = DateTime.UtcNow;
+        issue.DeadlineDate = DateTime.UtcNow.AddDays(14);
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Issue request approved.";
+        return RedirectToAction(nameof(IssueRequests));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RejectIssue(int id)
+    {
+        var issue = await _context.BookIssues.FindAsync(id);
+        if (issue == null) return NotFound();
+
+        issue.Status = "Rejected";
+        issue.Remarks = "Rejected by admin";
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Issue request rejected.";
+        return RedirectToAction(nameof(IssueRequests));
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> IssuedBooks()
+    {
+        var issued = await _context.BookIssues
+            .Include(i => i.LibraryBook)
+            .Include(i => i.Student)
+            .Include(i => i.Faculty)
+            .Where(i => i.Status == "Approved" || i.Status == "Returned")
+            .OrderByDescending(i => i.IssueDate)
+            .ToListAsync();
+
+        return View(issued);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ReturnBook(int id)
+    {
+        var issue = await _context.BookIssues
+            .Include(i => i.LibraryBook)
+            .FirstOrDefaultAsync(i => i.Id == id);
+
+        if (issue == null) return NotFound();
+
+        issue.ReturnDate = DateTime.UtcNow;
+        issue.Status = "Returned";
+
+        if (issue.DeadlineDate.HasValue && issue.ReturnDate.Value.Date > issue.DeadlineDate.Value.Date)
+        {
+            int lateDays = (issue.ReturnDate.Value.Date - issue.DeadlineDate.Value.Date).Days;
+            issue.Fine = lateDays * 10;
+        }
+
+        if (issue.LibraryBook != null)
+        {
+            issue.LibraryBook.AvailableCopies += 1;
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Book returned successfully.";
+        return RedirectToAction(nameof(IssuedBooks));
+    }
 }

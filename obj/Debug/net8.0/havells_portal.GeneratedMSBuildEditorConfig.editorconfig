@@ -38,6 +38,14 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWNjb3VudC9SZWdpc3Rlci5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/AddBook.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vQWRkQm9vay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/EditBook.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vRWRpdEJvb2suY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/EditFaculty.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vRWRpdEZhY3VsdHkuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -60,6 +68,22 @@ build_metadata.AdditionalFiles.CssScope =
 
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSW5kZXguY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/IssueBooks.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSXNzdWVCb29rcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/IssuedBook.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSXNzdWVkQm9vay5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/IssueRequests.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vSXNzdWVSZXF1ZXN0cy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/LibraryBooks.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vTGlicmFyeUJvb2tzLmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/StudentDetails.cshtml]

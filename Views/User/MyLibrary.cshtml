@@ -1,91 +1,94 @@
 @model havells_portal.Models.Student
 
 @{
-    ViewData["Title"] = "My Library Records";
+    ViewData["Title"] = "My Library";
+    var books = ViewBag.AvailableBooks as List<havells_portal.Models.LibraryBook>;
 }
 
-<div class="container py-4">
-    <a asp-action="Profile" class="btn btn-secondary mb-3">Back to Profile</a>
+<div class="glass-card mb-4">
+    <h2 class="cyber-title">Library Access</h2>
+    <p class="text-muted">Browse books and request online issue approval.</p>
+</div>
 
-    <div class="glass-card p-4">
-        <div class="d-flex align-items-center justify-content-between mb-3">
-            <h2 class="text-white fw-bold mb-0">My Library Records</h2>
-            <div>
-                <span class="status-dot"></span>
-                <span class="cyber-status small">MY LIBRARY PORTAL</span>
-            </div>
-        </div>
+<div class="glass-card mb-4">
+    <h3>Available Books</h3>
 
-        <p class="text-secondary small mb-4">
-            Welcome, <strong class="text-white">@Model.FullName</strong> | 
-            Student ID: <strong class="text-white">@Model.StudentId</strong>
-        </p>
-
-        <div class="table-custom-container">
-            <table class="table table-custom">
-                <thead>
+    <div class="table-custom-container">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th>Total</th>
+                    <th>Available</th>
+                    <th>Issued</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var book in books ?? new List<havells_portal.Models.LibraryBook>())
+                {
                     <tr>
-                        <th>Book Title</th>
-                        <th>Author</th>
-                        <th>ISBN</th>
-                        <th>Issue Date</th>
-                        <th>Deadline</th>
-                        <th>Return Date</th>
-                        <th>Status</th>
-                        <th>Fine</th>
+                        <td>@book.Title</td>
+                        <td>@book.Author</td>
+                        <td>@book.Category</td>
+                        <td>@book.TotalCopies</td>
+                        <td>@book.AvailableCopies</td>
+                        <td>@book.IssuedCopies</td>
+                        <td>
+                            @if (book.AvailableCopies > 0)
+                            {
+                                <form asp-action="RequestBook" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookId" value="@book.Id" />
+                                    <button type="submit" class="btn btn-sm btn-primary-custom">
+                                        Request Issue
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="badge-role badge-admin">Out of Stock</span>
+                            }
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @if (Model.BookIssues == null || !Model.BookIssues.Any())
-                    {
-                        <tr>
-                            <td colspan="8" class="text-center text-muted py-4">You have no issued books or library history.</td>
-                        </tr>
-                    }
-                    else
-                    {
-                        @foreach (var issue in Model.BookIssues)
-                        {
-                            <tr>
-                                <td><strong class="text-white">@issue.LibraryBook?.Title</strong></td>
-                                <td>@issue.LibraryBook?.Author</td>
-                                <td><code class="text-info">@issue.LibraryBook?.ISBN</code></td>
-                                <td>@issue.IssueDate.ToString("dd MMM yyyy")</td>
-                                <td>@issue.DeadlineDate.ToString("dd MMM yyyy")</td>
-                                <td>
-                                    @(issue.ReturnDate.HasValue 
-                                        ? issue.ReturnDate.Value.ToString("dd MMM yyyy") 
-                                        : "Not Returned")
-                                </td>
-                                <td>
-                                    @if (issue.Status == "Returned")
-                                    {
-                                        <span class="badge bg-success text-white">Returned</span>
-                                    }
-                                    else if (issue.DeadlineDate < DateTime.UtcNow && !issue.ReturnDate.HasValue)
-                                    {
-                                        <span class="badge bg-danger text-white">Overdue</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-warning text-dark">Issued</span>
-                                    }
-                                </td>
-                                <td>
-                                    @if (issue.Fine > 0)
-                                    {
-                                        <span class="text-danger fw-bold">₹ @issue.Fine.ToString("N2")</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-success">₹ 0.00</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h3>My Requests / Issued Books</h3>
+
+    <div class="table-custom-container">
+        <table class="table table-custom">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Status</th>
+                    <th>Request Date</th>
+                    <th>Issue Date</th>
+                    <th>Deadline</th>
+                    <th>Return Date</th>
+                    <th>Fine</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var issue in Model.BookIssues)
+                {
+                    <tr>
+                        <td>@issue.LibraryBook?.Title</td>
+                        <td>@issue.Status</td>
+                        <td>@issue.RequestDate.ToString("dd MMM yyyy")</td>
+                        <td>@(issue.IssueDate?.ToString("dd MMM yyyy") ?? "Not issued")</td>
+                        <td>@(issue.DeadlineDate?.ToString("dd MMM yyyy") ?? "Not assigned")</td>
+                        <td>@(issue.ReturnDate?.ToString("dd MMM yyyy") ?? "Not returned")</td>
+                        <td>₹@issue.Fine</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
     </div>
 </div>
