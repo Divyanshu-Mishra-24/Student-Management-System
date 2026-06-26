@@ -52,8 +52,8 @@
                                 <td><strong class="text-white">@issue.LibraryBook?.Title</strong></td>
                                 <td>@issue.LibraryBook?.Author</td>
                                 <td><code class="text-info">@issue.LibraryBook?.ISBN</code></td>
-                                <td>@issue.IssueDate.ToString("dd MMM yyyy")</td>
-                                <td>@issue.DeadlineDate.ToString("dd MMM yyyy")</td>
+                                <td>@(issue.IssueDate.HasValue ? issue.IssueDate.Value.ToString("dd MMM yyyy") : "Not issued")</td>
+                                <td>@(issue.DeadlineDate.HasValue ? issue.DeadlineDate.Value.ToString("dd MMM yyyy") : "Not assigned")</td>
                                 <td>
                                     @(issue.ReturnDate.HasValue 
                                         ? issue.ReturnDate.Value.ToString("dd MMM yyyy") 

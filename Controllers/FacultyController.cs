@@ -2,6 +2,7 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using havells_portal.Models;
 using havells_portal.Data;
 
 namespace havells_portal.Controllers;
@@ -62,25 +63,64 @@ public class FacultyController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> MyLibrary()
+public async Task<IActionResult> MyLibrary()
+{
+    int userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+
+    var faculty = await _context.Faculties
+        .Include(f => f.BookIssues)
+        .ThenInclude(bi => bi.LibraryBook)
+        .FirstOrDefaultAsync(f => f.UserId == userId);
+
+    if (faculty == null) return NotFound();
+
+    ViewBag.AvailableBooks = await _context.LibraryBooks
+        .Where(b => b.IsActive)
+        .OrderBy(b => b.Title)
+        .ToListAsync();
+
+    return View(faculty);
+}
+
+[HttpPost]
+[ValidateAntiForgeryToken]
+public async Task<IActionResult> RequestBook(int bookId)
+{
+    int userId = int.Parse(User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)!.Value);
+
+    var faculty = await _context.Faculties.FirstOrDefaultAsync(f => f.UserId == userId);
+    if (faculty == null) return NotFound();
+
+    var book = await _context.LibraryBooks.FindAsync(bookId);
+
+    if (book == null || book.AvailableCopies <= 0)
     {
-        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
-        {
-            return RedirectToAction("Logout", "Account");
-        }
-
-        var faculty = await _context.Faculties
-            .Include(f => f.User)
-            .Include(f => f.BookIssues)
-                .ThenInclude(bi => bi.LibraryBook)
-            .FirstOrDefaultAsync(f => f.UserId == userId);
-
-        if (faculty == null)
-        {
-            return NotFound();
-        }
-
-        return View(faculty);
+        TempData["ErrorMessage"] = "Book is not available.";
+        return RedirectToAction(nameof(MyLibrary));
     }
+
+    bool alreadyRequested = await _context.BookIssues.AnyAsync(i =>
+        i.FacultyId == faculty.Id &&
+        i.LibraryBookId == bookId &&
+        (i.Status == "Pending" || i.Status == "Approved"));
+
+    if (alreadyRequested)
+    {
+        TempData["ErrorMessage"] = "You already requested or issued this book.";
+        return RedirectToAction(nameof(MyLibrary));
+    }
+
+    _context.BookIssues.Add(new BookIssue
+    {
+        FacultyId = faculty.Id,
+        LibraryBookId = bookId,
+        Status = "Pending",
+        RequestDate = DateTime.UtcNow
+    });
+
+    await _context.SaveChangesAsync();
+
+    TempData["SuccessMessage"] = "Book request sent to admin.";
+    return RedirectToAction(nameof(MyLibrary));
+}
 }
