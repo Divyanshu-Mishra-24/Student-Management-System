@@ -1,0 +1,126 @@
+@{
+    ViewData["Title"] = "Manage Attendance";
+
+    var subjects = ViewBag.AssignedSubjects as List<havells_portal.Models.Subject>;
+    var students = ViewBag.AssignedStudents as List<havells_portal.Models.FacultyStudentSubjectMapping>;
+    var existingAttendance = ViewBag.ExistingAttendance as Dictionary<int, bool>;
+
+    int? selectedSubjectId = ViewBag.SelectedSubjectId as int?;
+    string selectedDate = ViewBag.SelectedDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="py-4">
+    <h2 class="text-white fw-bold mb-4">Manage Attendance</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="glass-card p-4 mb-4">
+        <form asp-controller="Faculty" asp-action="ManageAttendance" method="get">
+            <div class="row g-3">
+                <div class="col-md-5">
+                    <label class="form-label text-white">Subject</label>
+                    <select name="subjectId" class="form-control" required>
+                        <option value="">Select Subject</option>
+
+                        @if (subjects != null)
+                        {
+                            foreach (var subject in subjects)
+                            {
+                                if (selectedSubjectId == subject.Id)
+                                {
+                                    <option value="@subject.Id" selected>@subject.Name (@subject.Code)</option>
+                                }
+                                else
+                                {
+                                    <option value="@subject.Id">@subject.Name (@subject.Code)</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label text-white">Date</label>
+                    <input type="date" name="date" value="@selectedDate" class="form-control" required />
+                </div>
+
+                <div class="col-md-3 d-flex align-items-end">
+                    <button type="submit" class="btn btn-outline-info w-100">
+                        Load Students
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    @if (selectedSubjectId != null && selectedSubjectId > 0)
+    {
+        <div class="glass-card p-4">
+            <h4 class="text-white mb-3">Mark Attendance</h4>
+
+            @if (students != null && students.Any())
+            {
+                <form asp-controller="Faculty" asp-action="SaveAttendance" method="post">
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="subjectId" value="@selectedSubjectId" />
+                    <input type="hidden" name="attendanceDate" value="@selectedDate" />
+
+                    <table class="table table-dark table-hover">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Student ID</th>
+                                <th>Subject</th>
+                                <th>Present</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var item in students)
+                            {
+                                bool isPresent = existingAttendance != null &&
+                                                 existingAttendance.ContainsKey(item.StudentId) &&
+                                                 existingAttendance[item.StudentId];
+
+                                <tr>
+                                    <td>@item.Student?.FullName</td>
+                                    <td>@item.Student?.StudentId</td>
+                                    <td>@item.Subject?.Name</td>
+                                    <td>
+                                        <input type="hidden" name="studentIds" value="@item.StudentId" />
+
+                                        <input type="checkbox"
+                                               name="presentStudentIds"
+                                               value="@item.StudentId"
+                                               @(isPresent ? "checked" : "") />
+
+                                        <span class="ms-2">Present</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+
+                    <button type="submit" class="btn btn-success">
+                        Save Attendance
+                    </button>
+                </form>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">
+                    No students assigned for this subject.
+                </p>
+            }
+        </div>
+    }
+</div>

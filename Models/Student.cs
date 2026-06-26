@@ -64,5 +64,8 @@ public class Student
     public decimal CGPA { get; set; } = 0;
 
     public ICollection<BookIssue> BookIssues { get; set; } = new List<BookIssue>();
+
+    public ICollection<FacultyStudentSubjectMapping> FacultyStudentSubjectMappings { get; set; }
+    = new List<FacultyStudentSubjectMapping>();
 }
 

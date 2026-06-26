@@ -1,0 +1,107 @@
+@model List<havells_portal.Models.FacultyStudentSubjectMapping>
+
+@{
+    ViewData["Title"] = "Assign Subject";
+    var faculties = ViewBag.Faculties as List<havells_portal.Models.Faculty>;
+    var students = ViewBag.Students as List<havells_portal.Models.Student>;
+    var subjects = ViewBag.Subjects as List<havells_portal.Models.Subject>;
+}
+
+<div class="py-4">
+    <h2 class="text-white mb-4">Assign Faculty to Student Subject</h2>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="glass-card p-4 mb-4">
+        <form asp-controller="Admin" asp-action="AssignSubject" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="mb-3">
+                <label class="form-label text-white">Faculty</label>
+                <select name="facultyId" class="form-control" required>
+                    <option value="">Select Faculty</option>
+                    @foreach (var faculty in faculties!)
+                    {
+                        <option value="@faculty.Id">@faculty.FullName (@faculty.FacultyId)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white">Subject</label>
+                <select name="subjectId" class="form-control" required>
+                    <option value="">Select Subject</option>
+                    @foreach (var subject in subjects!)
+                    {
+                        <option value="@subject.Id">@subject.Name (@subject.Code)</option>
+                    }
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label text-white">Students</label>
+
+                <div class="row">
+                    @foreach (var student in students!)
+                    {
+                        <div class="col-md-4 mb-2">
+                            <label class="text-white">
+                                <input type="checkbox" name="studentIds" value="@student.Id" />
+                                @student.FullName (@student.StudentId)
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Assign Subject
+            </button>
+        </form>
+    </div>
+
+    <div class="glass-card p-4">
+        <h4 class="text-white mb-3">Current Assignments</h4>
+
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>Faculty</th>
+                    <th>Student</th>
+                    <th>Subject</th>
+                    <th>Assigned Date</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Faculty?.FullName</td>
+                        <td>@item.Student?.FullName</td>
+                        <td>@item.Subject?.Name</td>
+                        <td>@item.AssignedAt.ToString("dd MMM yyyy")</td>
+                        <td>
+                            <form asp-controller="Admin" asp-action="RemoveSubjectMapping" method="post">
+                                @Html.AntiForgeryToken()
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-sm btn-danger">
+                                    Remove
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

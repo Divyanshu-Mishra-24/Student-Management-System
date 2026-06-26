@@ -75,6 +75,44 @@ namespace havells_portal.Migrations
                     b.ToTable("tblAdmin", (string)null);
                 });
 
+            modelBuilder.Entity("havells_portal.Models.Attendance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AttendanceDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsPresent")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("MarkedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("FacultyId", "StudentId", "SubjectId", "AttendanceDate")
+                        .IsUnique();
+
+                    b.ToTable("tblAttendance", (string)null);
+                });
+
             modelBuilder.Entity("havells_portal.Models.BookIssue", b =>
                 {
                     b.Property<int>("Id")
@@ -248,6 +286,41 @@ namespace havells_portal.Migrations
                     b.ToTable("tblFaculty", (string)null);
                 });
 
+            modelBuilder.Entity("havells_portal.Models.FacultyStudentSubjectMapping", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FacultyId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SubjectId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("FacultyId", "StudentId", "SubjectId")
+                        .IsUnique();
+
+                    b.ToTable("tblFacultyStudentSubjectMapping", (string)null);
+                });
+
             modelBuilder.Entity("havells_portal.Models.LibraryBook", b =>
                 {
                     b.Property<int>("Id")
@@ -387,6 +460,37 @@ namespace havells_portal.Migrations
                     b.ToTable("tblStudent", (string)null);
                 });
 
+            modelBuilder.Entity("havells_portal.Models.Subject", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<int?>("DepartmentId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DepartmentId");
+
+                    b.ToTable("tblSubject", (string)null);
+                });
+
             modelBuilder.Entity("havells_portal.Models.User", b =>
                 {
                     b.Property<int>("Id")
@@ -432,6 +536,33 @@ namespace havells_portal.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("havells_portal.Models.Attendance", b =>
+                {
+                    b.HasOne("havells_portal.Models.Faculty", "Faculty")
+                        .WithMany()
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("havells_portal.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("havells_portal.Models.Subject", "Subject")
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("havells_portal.Models.BookIssue", b =>
                 {
                     b.HasOne("havells_portal.Models.Faculty", "Faculty")
@@ -475,6 +606,33 @@ namespace havells_portal.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("havells_portal.Models.FacultyStudentSubjectMapping", b =>
+                {
+                    b.HasOne("havells_portal.Models.Faculty", "Faculty")
+                        .WithMany("FacultyStudentSubjectMappings")
+                        .HasForeignKey("FacultyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("havells_portal.Models.Student", "Student")
+                        .WithMany("FacultyStudentSubjectMappings")
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("havells_portal.Models.Subject", "Subject")
+                        .WithMany("FacultyStudentSubjectMappings")
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Faculty");
+
+                    b.Navigation("Student");
+
+                    b.Navigation("Subject");
+                });
+
             modelBuilder.Entity("havells_portal.Models.Student", b =>
                 {
                     b.HasOne("havells_portal.Models.Department", "DepartmentRef")
@@ -493,6 +651,15 @@ namespace havells_portal.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("havells_portal.Models.Subject", b =>
+                {
+                    b.HasOne("havells_portal.Models.Department", "Department")
+                        .WithMany()
+                        .HasForeignKey("DepartmentId");
+
+                    b.Navigation("Department");
+                });
+
             modelBuilder.Entity("havells_portal.Models.Department", b =>
                 {
                     b.Navigation("Faculties");
@@ -503,6 +670,8 @@ namespace havells_portal.Migrations
             modelBuilder.Entity("havells_portal.Models.Faculty", b =>
                 {
                     b.Navigation("BookIssues");
+
+                    b.Navigation("FacultyStudentSubjectMappings");
                 });
 
             modelBuilder.Entity("havells_portal.Models.LibraryBook", b =>
@@ -513,6 +682,13 @@ namespace havells_portal.Migrations
             modelBuilder.Entity("havells_portal.Models.Student", b =>
                 {
                     b.Navigation("BookIssues");
+
+                    b.Navigation("FacultyStudentSubjectMappings");
+                });
+
+            modelBuilder.Entity("havells_portal.Models.Subject", b =>
+                {
+                    b.Navigation("FacultyStudentSubjectMappings");
                 });
 #pragma warning restore 612, 618
         }

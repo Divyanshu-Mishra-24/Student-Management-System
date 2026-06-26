@@ -2,8 +2,11 @@
     ViewData["Title"] = "User Dashboard";
     var fullName = ViewBag.FullName as string ?? "Valued User";
     var email = ViewBag.Email as string ?? "user@user.in";
+    var attendanceRecords = ViewBag.AttendanceRecords as List<havells_portal.Models.Attendance>;
+    var subjectWiseAttendance = ViewBag.SubjectWiseAttendance as IEnumerable<dynamic>;
 }
 
+    
 <div class="py-4">
     <!-- Dashboard Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
@@ -30,18 +33,18 @@
             </div>
         </div>
         <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
-    <a asp-controller="User" asp-action="Profile" class="btn btn-secondary-custom">
-        👤 Profile
-    </a>
+            <a asp-controller="User" asp-action="Profile" class="btn btn-secondary-custom">
+                👤 Profile
+            </a>
 
-    <a asp-controller="User" asp-action="MyLibrary" class="btn btn-primary-custom">
-        📚 Library
-    </a>
+            <a asp-controller="User" asp-action="MyLibrary" class="btn btn-primary-custom">
+                📚 Library
+            </a>
 
-    <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-secondary-custom">
-        🔑 Change Password
-    </a>
-</div>
+            <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-secondary-custom">
+                🔑 Change Password
+            </a>
+        </div>
 
         <div class="row g-4">
             <!-- Profile Card -->
@@ -85,34 +88,51 @@
             </div>
 
             <!-- Attendance Card -->
+
             <div class="col-lg-8">
                 <div class="glass-card h-100">
                     <h3 class="text-white fw-bold mb-3">Attendance</h3>
+
                     <p class="text-secondary">
-                        Check your subject-wise attendance, total present days, absent days,
-                        and overall attendance percentage.
+                        Check your subject-wise attendance, total present days, absent days, and overall attendance
+                        percentage.
                     </p>
 
-                    @* <div class="row mt-4">
-                        <div class="col-md-4">
-                            <h5 class="text-success">92%</h5>
-                            <small class="text-secondary">Overall Attendance</small>
+                    @if (subjectWiseAttendance != null && subjectWiseAttendance.Any())
+                    {
+                        <div class="table-responsive mt-4">
+                            <table class="table table-dark table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Subject</th>
+                                        <th>Total</th>
+                                        <th>Present</th>
+                                        <th>Absent</th>
+                                        <th>Percentage</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var item in subjectWiseAttendance)
+                                    {
+                                        <tr>
+                                            <td>@item.SubjectName</td>
+                                            <td>@item.Total</td>
+                                            <td class="text-success">@item.Present</td>
+                                            <td class="text-danger">@item.Absent</td>
+                                            <td class="text-info">@item.Percentage%</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
                         </div>
-
-                        <div class="col-md-4">
-                            <h5 class="text-white">46</h5>
-                            <small class="text-secondary">Present Days</small>
-                        </div>
-
-                        <div class="col-md-4">
-                            <h5 class="text-danger">4</h5>
-                            <small class="text-secondary">Absent Days</small>
-                        </div> *@
-                    </div>
-
-                    <a href="#" class="btn btn-outline-info mt-4">
-                        View Attendance
-                    </a>
+                    }
+                    else
+                    {
+                        <p class="text-secondary mt-4 mb-0">
+                            No attendance marked yet.
+                        </p>
+                    }
                 </div>
             </div>
 
@@ -151,4 +171,66 @@
                     </a>
                 </div>
             </div>
+        </div>
+
+ 
+
+        <div class="glass-card mt-4 p-4">
+            <h3 class="text-white fw-bold mb-3">My Attendance</h3>
+
+            <div class="row mb-4">
+                <div class="col-md-4">
+                    <h5 class="text-white">@ViewBag.TotalAttendance</h5>
+                    <small class="text-secondary">Total Classes</small>
+                </div>
+
+                <div class="col-md-4">
+                    <h5 class="text-success">@ViewBag.PresentAttendance</h5>
+                    <small class="text-secondary">Present</small>
+                </div>
+
+                <div class="col-md-4">
+                    <h5 class="text-danger">@ViewBag.AbsentAttendance</h5>
+                    <small class="text-secondary">Absent</small>
+                </div>
+            </div>
+
+            @if (attendanceRecords != null && attendanceRecords.Any())
+            {
+                <table class="table table-dark table-hover">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Subject</th>
+                            <th>Faculty</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in attendanceRecords)
+                        {
+                            <tr>
+                                <td>@item.AttendanceDate.ToString("dd MMM yyyy")</td>
+                                <td>@item.Subject?.Name</td>
+                                <td>@item.Faculty?.FullName</td>
+                                <td>
+                                    @if (item.IsPresent)
+                                    {
+                                        <span class="badge bg-success">Present</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger">Absent</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-secondary mb-0">No attendance marked yet.</p>
+            }
         </div>

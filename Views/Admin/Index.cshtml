@@ -36,6 +36,10 @@
         <a asp-controller="Admin" asp-action="IssuedBooks" class="btn btn-secondary-custom">
             ✅ Issued Books
         </a>
+
+        <a asp-controller="Admin" asp-action="AssignSubject" class="btn btn-primary">
+            Assign Subject
+        </a>
     </div>
 
     <!-- Metric Cards (4 Columns) -->
@@ -208,7 +212,7 @@
                                         <td class="text-secondary fw-bold">#@user.Id</td>
                                         <td>
                                             <div class="fw-semibold text-white">@((ViewBag.UserNames as Dictionary<int,
-                                                                                string>)?[user.Id] ?? "Pending Registration")</div>
+                                                                                                                                string>)?[user.Id] ?? "Pending Registration")</div>
                                             </td>
                                             <td>
                                                 <code class="text-secondary">@user.Email</code>
