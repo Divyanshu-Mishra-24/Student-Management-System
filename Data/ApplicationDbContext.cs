@@ -17,7 +17,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<Department> Departments { get; set; }
     public DbSet<LibraryBook> LibraryBooks { get; set; }
     public DbSet<BookIssue> BookIssues { get; set; }
-
+    public DbSet<Subject> Subjects { get; set; }
+    public DbSet<FacultyStudentSubjectMapping> FacultyStudentSubjectMappings { get; set; }
+    public DbSet<Attendance> Attendances { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -93,5 +95,57 @@ public class ApplicationDbContext : DbContext
             .WithMany(f => f.BookIssues)
             .HasForeignKey(bi => bi.FacultyId)
             .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Subject>().ToTable("tblSubject");
+
+        modelBuilder.Entity<FacultyStudentSubjectMapping>()
+            .ToTable("tblFacultyStudentSubjectMapping");
+
+        modelBuilder.Entity<FacultyStudentSubjectMapping>()
+            .HasIndex(x => new { x.FacultyId, x.StudentId, x.SubjectId })
+            .IsUnique();
+
+        modelBuilder.Entity<FacultyStudentSubjectMapping>()
+            .HasOne(x => x.Faculty)
+            .WithMany(f => f.FacultyStudentSubjectMappings)
+            .HasForeignKey(x => x.FacultyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<FacultyStudentSubjectMapping>()
+            .HasOne(x => x.Student)
+            .WithMany(s => s.FacultyStudentSubjectMappings)
+            .HasForeignKey(x => x.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<FacultyStudentSubjectMapping>()
+            .HasOne(x => x.Subject)
+            .WithMany(s => s.FacultyStudentSubjectMappings)
+            .HasForeignKey(x => x.SubjectId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Attendance>().ToTable("tblAttendance");
+
+        modelBuilder.Entity<Attendance>()
+            .HasIndex(a => new { a.FacultyId, a.StudentId, a.SubjectId, a.AttendanceDate })
+            .IsUnique();
+
+        modelBuilder.Entity<Attendance>()
+            .HasOne(a => a.Faculty)
+            .WithMany()
+            .HasForeignKey(a => a.FacultyId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Attendance>()
+            .HasOne(a => a.Student)
+            .WithMany()
+            .HasForeignKey(a => a.StudentId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Attendance>()
+            .HasOne(a => a.Subject)
+            .WithMany()
+            .HasForeignKey(a => a.SubjectId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
+
 }

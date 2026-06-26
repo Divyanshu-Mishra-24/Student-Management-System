@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("havells_portal")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+1272dcf7800ae8691de4af87e767ac19c5807d7f")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b46cc3c4dce9b91d9621e129f47bd27f6159bb3b")]
 [assembly: System.Reflection.AssemblyProductAttribute("havells_portal")]
 [assembly: System.Reflection.AssemblyTitleAttribute("havells_portal")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

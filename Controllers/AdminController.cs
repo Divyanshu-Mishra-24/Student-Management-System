@@ -657,4 +657,86 @@ public class AdminController : Controller
         TempData["SuccessMessage"] = "Book returned successfully.";
         return RedirectToAction(nameof(IssuedBooks));
     }
+
+    [HttpGet]
+    public async Task<IActionResult> AssignSubject()
+    {
+        ViewBag.Faculties = await _context.Faculties
+            .Where(f => f.IsActive)
+            .OrderBy(f => f.FullName)
+            .ToListAsync();
+
+        ViewBag.Students = await _context.Students
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.FullName)
+            .ToListAsync();
+
+        ViewBag.Subjects = await _context.Subjects
+            .Where(s => s.IsActive)
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+
+        var mappings = await _context.FacultyStudentSubjectMappings
+            .Include(x => x.Faculty)
+            .Include(x => x.Student)
+            .Include(x => x.Subject)
+            .OrderByDescending(x => x.AssignedAt)
+            .ToListAsync();
+
+        return View(mappings);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AssignSubject(int facultyId, int subjectId, List<int> studentIds)
+    {
+        if (facultyId <= 0 || subjectId <= 0 || studentIds == null || !studentIds.Any())
+        {
+            TempData["ErrorMessage"] = "Please select faculty, subject and at least one student.";
+            return RedirectToAction(nameof(AssignSubject));
+        }
+
+        foreach (var studentId in studentIds)
+        {
+            bool alreadyExists = await _context.FacultyStudentSubjectMappings.AnyAsync(x =>
+                x.FacultyId == facultyId &&
+                x.StudentId == studentId &&
+                x.SubjectId == subjectId);
+
+            if (!alreadyExists)
+            {
+                _context.FacultyStudentSubjectMappings.Add(new FacultyStudentSubjectMapping
+                {
+                    FacultyId = facultyId,
+                    StudentId = studentId,
+                    SubjectId = subjectId,
+                    AssignedAt = DateTime.UtcNow,
+                    IsActive = true
+                });
+            }
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Subject assigned successfully.";
+        return RedirectToAction(nameof(AssignSubject));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveSubjectMapping(int id)
+    {
+        var mapping = await _context.FacultyStudentSubjectMappings.FindAsync(id);
+
+        if (mapping == null)
+        {
+            return NotFound();
+        }
+
+        _context.FacultyStudentSubjectMappings.Remove(mapping);
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = "Mapping removed successfully.";
+        return RedirectToAction(nameof(AssignSubject));
+    }
 }

@@ -35,6 +35,40 @@ public class UserController : Controller
 
         ViewBag.FullName = student?.FullName ?? "Valued Student";
         ViewBag.Email = user.Email;
+        if (student != null)
+        {
+            var attendanceRecords = await _context.Attendances
+                .Include(a => a.Subject)
+                .Include(a => a.Faculty)
+                .Where(a => a.StudentId == student.Id)
+                .OrderByDescending(a => a.AttendanceDate)
+                .ToListAsync();
+
+            ViewBag.AttendanceRecords = attendanceRecords;
+
+            ViewBag.TotalAttendance = attendanceRecords.Count;
+            ViewBag.PresentAttendance = attendanceRecords.Count(a => a.IsPresent);
+            ViewBag.AbsentAttendance = attendanceRecords.Count(a => !a.IsPresent);
+            var subjectWiseAttendance = attendanceRecords
+    .GroupBy(a => new
+    {
+        a.SubjectId,
+        SubjectName = a.Subject != null ? a.Subject.Name : "Unknown Subject"
+    })
+    .Select(g => new
+    {
+        SubjectName = g.Key.SubjectName,
+        Total = g.Count(),
+        Present = g.Count(x => x.IsPresent),
+        Absent = g.Count(x => !x.IsPresent),
+        Percentage = g.Count() > 0
+            ? (g.Count(x => x.IsPresent) * 100 / g.Count())
+            : 0
+    })
+    .ToList();
+
+            ViewBag.SubjectWiseAttendance = subjectWiseAttendance;
+        }
 
         return View();
     }

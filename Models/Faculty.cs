@@ -68,5 +68,8 @@ public class Faculty
     public string EmploymentType { get; set; } = string.Empty;
 
     public ICollection<BookIssue> BookIssues { get; set; } = new List<BookIssue>();
+
+    public ICollection<FacultyStudentSubjectMapping> FacultyStudentSubjectMappings { get; set; }
+    = new List<FacultyStudentSubjectMapping>();
 }
 
