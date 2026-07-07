@@ -3,12 +3,12 @@
 @{
     ViewData["Title"] = "Assign Subject";
     var faculties = ViewBag.Faculties as List<havells_portal.Models.Faculty>;
-    var students = ViewBag.Students as List<havells_portal.Models.Student>;
+    var batches = ViewBag.Batches as List<havells_portal.Models.Batch>;
     var subjects = ViewBag.Subjects as List<havells_portal.Models.Subject>;
 }
 
 <div class="py-4">
-    <h2 class="text-white mb-4">Assign Faculty to Student Subject</h2>
+    <h2 class="text-white mb-4">Assign Faculty to Batch</h2>
 
     @if (TempData["SuccessMessage"] != null)
     {
@@ -24,47 +24,44 @@
         <form asp-controller="Admin" asp-action="AssignSubject" method="post">
             @Html.AntiForgeryToken()
 
-            <div class="mb-3">
-                <label class="form-label text-white">Faculty</label>
-                <select name="facultyId" class="form-control" required>
-                    <option value="">Select Faculty</option>
-                    @foreach (var faculty in faculties!)
-                    {
-                        <option value="@faculty.Id">@faculty.FullName (@faculty.FacultyId)</option>
-                    }
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label text-white">Subject</label>
-                <select name="subjectId" class="form-control" required>
-                    <option value="">Select Subject</option>
-                    @foreach (var subject in subjects!)
-                    {
-                        <option value="@subject.Id">@subject.Name (@subject.Code)</option>
-                    }
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label text-white">Students</label>
-
-                <div class="row">
-                    @foreach (var student in students!)
-                    {
-                        <div class="col-md-4 mb-2">
-                            <label class="text-white">
-                                <input type="checkbox" name="studentIds" value="@student.Id" />
-                                @student.FullName (@student.StudentId)
-                            </label>
-                        </div>
-                    }
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label text-white">Faculty</label>
+                    <select name="facultyId" class="form-control" required>
+                        <option value="">Select Faculty</option>
+                        @foreach (var faculty in faculties!)
+                        {
+                            <option value="@faculty.Id">@faculty.FullName (@faculty.FacultyId)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white">Batch</label>
+                    <select name="batchId" class="form-control" required>
+                        <option value="">Select Batch</option>
+                        @foreach (var batch in batches!)
+                        {
+                            <option value="@batch.Id">@batch.Name</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label text-white">Subject</label>
+                    <select name="subjectId" class="form-control" required>
+                        <option value="">Select Subject</option>
+                        @foreach (var subject in subjects!)
+                        {
+                            <option value="@subject.Id">@subject.Name (@subject.Code)</option>
+                        }
+                    </select>
                 </div>
             </div>
 
-            <button type="submit" class="btn btn-primary">
-                Assign Subject
-            </button>
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    Assign Faculty to Batch
+                </button>
+            </div>
         </form>
     </div>
 

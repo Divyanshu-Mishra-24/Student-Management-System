@@ -55,6 +55,19 @@ using (var scope = app.Services.CreateScope())
             context.SaveChanges();
         }
 
+        if (!context.Batches.Any())
+        {
+            context.Batches.AddRange(
+                new havells_portal.Models.Batch { Name = "Batch-1", IsActive = true },
+                new havells_portal.Models.Batch { Name = "Batch-2", IsActive = true },
+                new havells_portal.Models.Batch { Name = "Batch-3", IsActive = true },
+                new havells_portal.Models.Batch { Name = "Batch-4", IsActive = true }
+            );
+
+            context.SaveChanges();
+        }
+
+
         // Seed Default Admin (system@admin.in)
         if (!context.Users.Any(u => u.Email == "system@admin.in"))
         {

@@ -35,6 +35,10 @@ public class UserController : Controller
 
         ViewBag.FullName = student?.FullName ?? "Valued Student";
         ViewBag.Email = user.Email;
+        ViewBag.FeeAmount = 250000m;
+        ViewBag.IsFeePaid = HttpContext.Session.GetString("StudentFeePaid") == "true";
+        ViewBag.FeeMessage = TempData["FeePaymentMessage"] as string;
+
         if (student != null)
         {
             var attendanceRecords = await _context.Attendances
@@ -71,6 +75,93 @@ public class UserController : Controller
         }
 
         return View();
+    }
+
+    [HttpGet]
+    public IActionResult Payment()
+    {
+        var model = new FeePaymentViewModel
+        {
+            Amount = 250000m
+        };
+
+        return View(model);
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public IActionResult Payment(FeePaymentViewModel model)
+    {
+        model.Amount = 250000m;
+
+        if (string.IsNullOrWhiteSpace(model.PaymentMethod))
+        {
+            ModelState.AddModelError(nameof(model.PaymentMethod), "Select a payment option.");
+        }
+
+        if (model.PaymentMethod == "DebitCard" || model.PaymentMethod == "CreditCard")
+        {
+            if (string.IsNullOrWhiteSpace(model.CardNumber) || model.CardNumber.Replace(" ", "").Length < 12)
+            {
+                ModelState.AddModelError(nameof(model.CardNumber), "Enter a valid card number.");
+            }
+
+            if (string.IsNullOrWhiteSpace(model.CVV) || model.CVV.Length < 3)
+            {
+                ModelState.AddModelError(nameof(model.CVV), "Enter a valid CVV.");
+            }
+
+            if (string.IsNullOrWhiteSpace(model.PIN) || model.PIN.Length < 4)
+            {
+                ModelState.AddModelError(nameof(model.PIN), "Enter a valid PIN.");
+            }
+        }
+        else if (model.PaymentMethod == "UPI")
+        {
+            if (string.IsNullOrWhiteSpace(model.UpiId) || !model.UpiId.Contains("@"))
+            {
+                ModelState.AddModelError(nameof(model.UpiId), "Enter a valid UPI ID.");
+            }
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        HttpContext.Session.SetString("StudentFeePaid", "true");
+        TempData["FeePaymentMessage"] = "Fee payment completed successfully through the simulated payment flow.";
+
+        var delaySeconds = new Random().Next(3, 11);
+        ViewBag.DelaySeconds = delaySeconds;
+        ViewBag.PaymentMethod = model.PaymentMethod;
+
+        return View("PaymentProcessing", model);
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Attendance()
+    {
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+        if (string.IsNullOrEmpty(userIdClaim) || !int.TryParse(userIdClaim, out int userId))
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        var student = await _context.Students.FirstOrDefaultAsync(s => s.UserId == userId);
+        if (student == null)
+        {
+            return RedirectToAction("Logout", "Account");
+        }
+
+        var attendanceRecords = await _context.Attendances
+            .Include(a => a.Subject)
+            .Include(a => a.Faculty)
+            .Where(a => a.StudentId == student.Id)
+            .OrderByDescending(a => a.AttendanceDate)
+            .ToListAsync();
+
+        return View(attendanceRecords);
     }
 
     [HttpGet]

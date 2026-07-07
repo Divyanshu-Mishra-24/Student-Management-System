@@ -1,0 +1,28 @@
+@model havells_portal.Models.FeePaymentViewModel
+
+@{
+    ViewData["Title"] = "Processing Payment";
+    var delaySeconds = ViewBag.DelaySeconds as int? ?? 5;
+    var method = ViewBag.PaymentMethod as string ?? "Payment";
+}
+
+<div class="py-4">
+    <div class="glass-card p-4 text-center">
+        <h1 class="text-white fw-bold mb-3">Processing @method Payment</h1>
+        <p class="text-secondary mb-4">Please wait while we securely process your transaction.</p>
+
+        <div class="spinner-border text-warning" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+
+        <p class="text-secondary mt-4">This may take up to @delaySeconds seconds.</p>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        setTimeout(function() {
+            window.location.href = '@Url.Action("Index", "User")';
+        }, @delaySeconds * 1000);
+    </script>
+}

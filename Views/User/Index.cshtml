@@ -4,6 +4,9 @@
     var email = ViewBag.Email as string ?? "user@user.in";
     var attendanceRecords = ViewBag.AttendanceRecords as List<havells_portal.Models.Attendance>;
     var subjectWiseAttendance = ViewBag.SubjectWiseAttendance as IEnumerable<dynamic>;
+    var feeAmount = ViewBag.FeeAmount as decimal? ?? 250000m;
+    var isFeePaid = ViewBag.IsFeePaid as bool? ?? false;
+    var feeMessage = ViewBag.FeeMessage as string;
 }
 
     
@@ -14,39 +17,22 @@
             <h1 class="font-weight-bold text-white mb-1">User Dashboard</h1>
             <p class="text-secondary small mb-0">Manage your profile, view secure resources, and configure account
                 settings</p>
-            </div>
-            <div class="mt-3 mt-md-0">
-                <a asp-controller="User" asp-action="Profile" class="btn btn-outline-light rounded-circle me-2"
-                   title="View Profile">
-                    👤
-                </a>
-                <span class="badge badge-role badge-user px-3 py-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor"
-                         class="bi bi-person-check me-1" viewBox="0 0 16 16">
-                        <path
-                        d="M12.5 16a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7m1.679-4.493-1.335 2.226a.75.75 0 0 1-1.174.144l-.774-.773a.5.5 0 0 1 .708-.708l.547.548 1.17-1.951a.5.5 0 1 1 .858.553M11 5a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 7a2 2 0 1 0 0-4 2 2 0 0 0 0 4" />
-                        <path
-                        d="M8.256 14a4.5 4.5 0 0 1-.229-1.004H3c.001-.246.154-.986.832-1.664C4.484 10.68 5.711 10 8 10q.39 0 .74.025c.226-.341.496-.65.804-.918Q8.844 9.002 8 9c-5 0-6 3-6 4s1 1 1 1z" />
-                    </svg>
-                    Identity: @fullName
-                </span>
-            </div>
         </div>
-        <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
-            <a asp-controller="User" asp-action="Profile" class="btn btn-secondary-custom">
-                👤 Profile
-            </a>
+    </div>
 
-            <a asp-controller="User" asp-action="MyLibrary" class="btn btn-primary-custom">
-                📚 Library
-            </a>
+    <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
+        <a asp-controller="User" asp-action="Profile" class="btn btn-secondary-custom">
+            👤 Profile
+        </a>
+        <a asp-controller="User" asp-action="MyLibrary" class="btn btn-primary-custom">
+            📚 Library
+        </a>
+        <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-secondary-custom">
+            🔑 Change Password
+        </a>
+    </div>
 
-            <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-secondary-custom">
-                🔑 Change Password
-            </a>
-        </div>
-
-        <div class="row g-4">
+    <div class="row g-4">
             <!-- Profile Card -->
             <div class="col-lg-4">
                 <div class="glass-card text-center h-100">
@@ -87,15 +73,12 @@
                 </div>
             </div>
 
-            <!-- Attendance Card -->
-
-            <div class="col-lg-8">
+            <div class="col-xl-8 col-lg-6">
                 <div class="glass-card h-100">
                     <h3 class="text-white fw-bold mb-3">Attendance</h3>
 
                     <p class="text-secondary">
-                        Check your subject-wise attendance, total present days, absent days, and overall attendance
-                        percentage.
+                        Check your subject-wise attendance, total present days, absent days, and overall attendance percentage.
                     </p>
 
                     @if (subjectWiseAttendance != null && subjectWiseAttendance.Any())
@@ -129,108 +112,58 @@
                     }
                     else
                     {
-                        <p class="text-secondary mt-4 mb-0">
-                            No attendance marked yet.
-                        </p>
+                        <p class="text-secondary mt-4 mb-0">No attendance marked yet.</p>
+                    }
+
+                    <div class="mt-4 d-flex flex-column flex-md-row align-items-start align-items-md-center gap-3">
+                        <a asp-action="Attendance" class="btn btn-outline-info">View My Attendance</a>
+                        <span class="text-secondary small">Open a detailed page for all attendance records.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card h-100">
+                    <h3 class="text-white fw-bold mb-3">Schedule</h3>
+                    <p class="text-secondary">
+                        View your daily class timetable, lab sessions, upcoming lectures, and academic events.
+                    </p>
+
+                    <a href="#" class="btn btn-outline-warning mt-4">View Full Schedule</a>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
+                        <div>
+                            <h3 class="text-white fw-bold mb-2">Student Fees</h3>
+                            <p class="text-secondary mb-0">Pay your semester dues through a simulated UPI experience.</p>
+                        </div>
+                        <div class="text-md-end">
+                            <div class="h4 text-white mb-1">₹@feeAmount.ToString("N0")</div>
+                            <span class="badge @(isFeePaid ? "bg-success" : "bg-warning text-dark")">@(isFeePaid ? "PAID" : "PENDING")</span>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(feeMessage))
+                    {
+                        <div class="alert alert-success mt-3 mb-0">@feeMessage</div>
+                    }
+
+                    @if (isFeePaid)
+                    {
+                        <div class="mt-3 d-flex align-items-center gap-2 text-success fw-semibold">
+                            <span>✓</span>
+                            <span>Payment completed successfully and marked as paid.</span>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-action="Payment" class="btn btn-success mt-3">Pay Now</a>
+                        <p class="text-secondary small mt-3 mb-0">This is a frontend/backend simulation only. No database changes are made.</p>
                     }
                 </div>
             </div>
-
-            <!-- Schedule Card -->
-            <div class="col-lg-4">
-                <!-- empty space below profile card -->
-            </div>
-
-            <div class="col-lg-8">
-                <div class="glass-card">
-                    <h3 class="text-white fw-bold mb-3">Schedule</h3>
-                    <p class="text-secondary">
-                        View your daily class timetable, lab sessions, upcoming lectures,
-                        and academic events.
-                    </p>
-
-                    @* <div class="mt-3">
-                        <div class="d-flex justify-content-between border-bottom border-secondary py-2">
-                            <span class="text-white">09:00 AM - 10:00 AM</span>
-                            <span class="text-secondary">Computer Networks</span>
-                        </div>
-
-                        <div class="d-flex justify-content-between border-bottom border-secondary py-2">
-                            <span class="text-white">10:00 AM - 11:00 AM</span>
-                            <span class="text-secondary">DBMS</span>
-                        </div>
-
-                        <div class="d-flex justify-content-between py-2">
-                            <span class="text-white">11:30 AM - 12:30 PM</span>
-                            <span class="text-secondary">Operating System</span>
-                        </div>
-                    </div> *@
-
-                    <a href="#" class="btn btn-outline-warning mt-4">
-                        View Full Schedule
-                    </a>
-                </div>
-            </div>
         </div>
-
- 
-
-        <div class="glass-card mt-4 p-4">
-            <h3 class="text-white fw-bold mb-3">My Attendance</h3>
-
-            <div class="row mb-4">
-                <div class="col-md-4">
-                    <h5 class="text-white">@ViewBag.TotalAttendance</h5>
-                    <small class="text-secondary">Total Classes</small>
-                </div>
-
-                <div class="col-md-4">
-                    <h5 class="text-success">@ViewBag.PresentAttendance</h5>
-                    <small class="text-secondary">Present</small>
-                </div>
-
-                <div class="col-md-4">
-                    <h5 class="text-danger">@ViewBag.AbsentAttendance</h5>
-                    <small class="text-secondary">Absent</small>
-                </div>
-            </div>
-
-            @if (attendanceRecords != null && attendanceRecords.Any())
-            {
-                <table class="table table-dark table-hover">
-                    <thead>
-                        <tr>
-                            <th>Date</th>
-                            <th>Subject</th>
-                            <th>Faculty</th>
-                            <th>Status</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var item in attendanceRecords)
-                        {
-                            <tr>
-                                <td>@item.AttendanceDate.ToString("dd MMM yyyy")</td>
-                                <td>@item.Subject?.Name</td>
-                                <td>@item.Faculty?.FullName</td>
-                                <td>
-                                    @if (item.IsPresent)
-                                    {
-                                        <span class="badge bg-success">Present</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge bg-danger">Absent</span>
-                                    }
-                                </td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            }
-            else
-            {
-                <p class="text-secondary mb-0">No attendance marked yet.</p>
-            }
-        </div>
+    </div>

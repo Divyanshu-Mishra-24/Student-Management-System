@@ -86,8 +86,9 @@
             </tr>
             <tr>
                 <th>Batch</th>
-                <td>@Model.Batch</td>
+                <td>@(Model.BatchRef?.Name ?? Model.Batch)</td>
             </tr>
+
 
             <tr>
                 <th>Guardian Name</th>

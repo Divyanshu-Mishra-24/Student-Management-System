@@ -14,27 +14,15 @@
                 Manage assigned students, attendance, and academic schedule.
             </p>
         </div>
-
-        <div class="mt-3 mt-md-0">
-            <a asp-controller="Faculty" asp-action="Profile" class="btn btn-outline-warning rounded-circle me-2">
-                👤
-            </a>
-
-            <span class="badge badge-role bg-warning text-dark px-3 py-2">
-                Faculty Account: @fullName
-            </span>
-        </div>
     </div>
 
     <div class="d-flex flex-wrap gap-2 mt-3 mb-4">
         <a asp-controller="Faculty" asp-action="Profile" class="btn btn-secondary-custom">
             👤 Profile
         </a>
-
         <a asp-controller="Faculty" asp-action="MyLibrary" class="btn btn-primary-custom">
             📚 Library
         </a>
-
         <a asp-controller="Account" asp-action="ChangePassword" class="btn btn-secondary-custom">
             🔑 Change Password
         </a>
@@ -132,28 +120,63 @@
 
                 @if (assignments != null && assignments.Any())
                 {
-                    <table class="table table-dark table-hover">
-                        <thead>
-                            <tr>
-                                <th>Student</th>
-                                <th>Student ID</th>
-                                <th>Subject</th>
-                                <th>Subject Code</th>
-                            </tr>
-                        </thead>
+                    var batchGroups = assignments
+                        .GroupBy(x => x.Student?.BatchRef?.Name ?? "Unassigned")
+                        .OrderBy(x => x.Key)
+                        .ToList();
 
-                        <tbody>
-                            @foreach (var item in assignments)
-                            {
-                                <tr>
-                                    <td>@item.Student?.FullName</td>
-                                    <td>@item.Student?.StudentId</td>
-                                    <td>@item.Subject?.Name</td>
-                                    <td>@item.Subject?.Code</td>
-                                </tr>
-                            }
-                        </tbody>
-                    </table>
+                    <div class="accordion" id="assignedStudentsAccordion">
+                        @for (int batchIndex = 0; batchIndex < batchGroups.Count; batchIndex++)
+                        {
+                            var batchGroup = batchGroups[batchIndex];
+                            var batchId = $"batchCollapse{batchIndex}";
+                            var batchHeadingId = $"batchHeading{batchIndex}";
+                            var studentGroups = batchGroup
+                                .GroupBy(x => x.Student?.Id)
+                                .OrderBy(g => g.First().Student?.FullName)
+                                .ToList();
+                            var studentCount = studentGroups.Count;
+
+                            <div class="accordion-item bg-white border border-secondary mb-3">
+                                <h2 class="accordion-header" id="@batchHeadingId">
+                                    <button class="accordion-button collapsed bg-transparent text-white" type="button" data-bs-toggle="collapse" data-bs-target="#@batchId" aria-expanded="false" aria-controls="@batchId">
+                                        <div class="d-flex justify-content-between align-items-center w-100">
+                                            <span>@batchGroup.Key</span>
+                                            <span class="badge bg-warning text-dark">@studentCount student@(studentCount == 1 ? "" : "s")</span>
+                                        </div>
+                                    </button>
+                                </h2>
+                                <div id="@batchId" class="accordion-collapse collapse" aria-labelledby="@batchHeadingId" data-bs-parent="#assignedStudentsAccordion">
+                                    <div class="accordion-body p-0">
+                                        <ul class="list-group list-group-flush">
+                                            @foreach (var studentGroup in studentGroups)
+                                            {
+                                                var student = studentGroup.First().Student;
+                                                var subjectList = studentGroup
+                                                    .Select(x => x.Subject != null ? $"{x.Subject.Name} ({x.Subject.Code})" : string.Empty)
+                                                    .Where(s => !string.IsNullOrEmpty(s))
+                                                    .Distinct()
+                                                    .ToList();
+
+                                                <li class="list-group-item bg-secondary text-white d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-2">
+                                                    <div>
+                                                        <div class="fw-semibold">@student?.FullName</div>
+                                                        <div class="small text-muted">ID: @student?.StudentId</div>
+                                                    </div>
+                                                    <div class="mt-2 mt-md-0">
+                                                        @foreach (var subj in subjectList)
+                                                        {
+                                                            <span class="badge bg-dark text-white me-1 mb-1">@subj</span>
+                                                        }
+                                                    </div>
+                                                </li>
+                                            }
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
                 }
                 else
                 {

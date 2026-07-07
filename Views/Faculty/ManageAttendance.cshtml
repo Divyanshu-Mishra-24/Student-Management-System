@@ -2,10 +2,12 @@
     ViewData["Title"] = "Manage Attendance";
 
     var subjects = ViewBag.AssignedSubjects as List<havells_portal.Models.Subject>;
+    var batches = ViewBag.AssignedBatches as List<havells_portal.Models.Batch>;
     var students = ViewBag.AssignedStudents as List<havells_portal.Models.FacultyStudentSubjectMapping>;
     var existingAttendance = ViewBag.ExistingAttendance as Dictionary<int, bool>;
 
     int? selectedSubjectId = ViewBag.SelectedSubjectId as int?;
+    int? selectedBatchId = ViewBag.SelectedBatchId as int?;
     string selectedDate = ViewBag.SelectedDate as string ?? DateTime.Today.ToString("yyyy-MM-dd");
 }
 
@@ -25,7 +27,7 @@
     <div class="glass-card p-4 mb-4">
         <form asp-controller="Faculty" asp-action="ManageAttendance" method="get">
             <div class="row g-3">
-                <div class="col-md-5">
+                <div class="col-md-4">
                     <label class="form-label text-white">Subject</label>
                     <select name="subjectId" class="form-control" required>
                         <option value="">Select Subject</option>
@@ -48,11 +50,32 @@
                 </div>
 
                 <div class="col-md-4">
+                    <label class="form-label text-white">Batch</label>
+                    <select name="batchId" class="form-control" required>
+                        <option value="">Select Batch</option>
+                        @if (batches != null)
+                        {
+                            foreach (var batch in batches)
+                            {
+                                if (selectedBatchId == batch.Id)
+                                {
+                                    <option value="@batch.Id" selected>@batch.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@batch.Id">@batch.Name</option>
+                                }
+                            }
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-2">
                     <label class="form-label text-white">Date</label>
                     <input type="date" name="date" value="@selectedDate" class="form-control" required />
                 </div>
 
-                <div class="col-md-3 d-flex align-items-end">
+                <div class="col-md-2 d-flex align-items-end">
                     <button type="submit" class="btn btn-outline-info w-100">
                         Load Students
                     </button>
@@ -72,6 +95,7 @@
                     @Html.AntiForgeryToken()
 
                     <input type="hidden" name="subjectId" value="@selectedSubjectId" />
+                    <input type="hidden" name="batchId" value="@selectedBatchId" />
                     <input type="hidden" name="attendanceDate" value="@selectedDate" />
 
                     <table class="table table-dark table-hover">

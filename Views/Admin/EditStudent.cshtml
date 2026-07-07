@@ -36,15 +36,16 @@
         </div>
 
         <div class="mb-3">
-            <label class="form-label text-white">Batch</label>
-            <select asp-for="Batch" class="form-control">
+            <label class="form-label text-white">Batch *</label>
+            <select asp-for="BatchId" class="form-control" required>
                 <option value="">Select Batch</option>
-                <option value="2022-2026">2022-2026</option>
-                <option value="2023-2027">2023-2027</option>
-                <option value="2024-2028">2024-2028</option>
-                <option value="2025-2029">2025-2029</option>
+                @foreach (var batch in (List<havells_portal.Models.Batch>)ViewBag.Batches)
+                {
+                    <option value="@batch.Id">@batch.Name</option>
+                }
             </select>
         </div>
+
 
         <div class="mb-3">
             <label class="form-label text-white">Student ID</label>

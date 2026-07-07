@@ -148,9 +148,12 @@ public class CreateStudentViewModel
     [StringLength(20)]
     public string Gender { get; set; } = string.Empty;
 
-    [Required(ErrorMessage = "Batch is required")]
     [StringLength(50)]
     public string Batch { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Batch is required")]
+    public int BatchId { get; set; }
+
 
     [Required(ErrorMessage = "Department is required")]
     public int DepartmentId { get; set; }
