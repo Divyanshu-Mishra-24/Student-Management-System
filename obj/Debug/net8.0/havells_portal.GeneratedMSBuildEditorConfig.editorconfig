@@ -46,6 +46,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vQXNzaWduU3ViamVjdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/Batches.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vQmF0Y2hlcy5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/EditBook.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vRWRpdEJvb2suY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
@@ -88,6 +92,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/LibraryBooks.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vTGlicmFyeUJvb2tzLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/Admin/Sections.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvQWRtaW4vU2VjdGlvbnMuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/divyxshu/Desktop/havells_portal/Views/Admin/StudentDetails.cshtml]
@@ -134,12 +142,24 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvU2hhcmVkL19WYWxpZGF0aW9uU2NyaXB0c1BhcnRpYWwuY3NodG1s
 build_metadata.AdditionalFiles.CssScope = 
 
+[/home/divyxshu/Desktop/havells_portal/Views/User/Attendance.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9BdHRlbmRhbmNlLmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
 [/home/divyxshu/Desktop/havells_portal/Views/User/Index.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9JbmRleC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/divyxshu/Desktop/havells_portal/Views/User/MyLibrary.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9NeUxpYnJhcnkuY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/User/Payment.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9QYXltZW50LmNzaHRtbA==
+build_metadata.AdditionalFiles.CssScope = 
+
+[/home/divyxshu/Desktop/havells_portal/Views/User/PaymentProcessing.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3MvVXNlci9QYXltZW50UHJvY2Vzc2luZy5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [/home/divyxshu/Desktop/havells_portal/Views/User/Profile.cshtml]

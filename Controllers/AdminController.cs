@@ -58,6 +58,150 @@ public class AdminController : Controller
         return View(users);
     }
 
+    private async Task PopulateSectionManagementViewBag()
+    {
+        ViewBag.Sections = await _context.Students
+            .Where(s => !string.IsNullOrWhiteSpace(s.Section))
+            .GroupBy(s => s.Section!.Trim())
+            .Select(g => new { Name = g.Key, Count = g.Count() })
+            .OrderBy(s => s.Name)
+            .ToListAsync();
+
+        ViewBag.Students = await _context.Students
+            .Where(s => s.IsActive)
+            .Include(s => s.User)
+            .Include(s => s.DepartmentRef)
+            .OrderBy(s => s.FullName)
+            .ToListAsync();
+
+        ViewBag.Departments = await _context.Departments
+            .Where(d => d.IsActive)
+            .OrderBy(d => d.Name)
+            .ToListAsync();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Sections()
+    {
+        await PopulateSectionManagementViewBag();
+        return View();
+    }
+
+    [HttpGet]
+    public IActionResult Batches()
+    {
+        return RedirectToAction(nameof(Sections));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> CreateSection(string name, List<int>? selectedStudentIds)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            TempData["ErrorMessage"] = "Section name is required.";
+            return RedirectToAction(nameof(Sections));
+        }
+
+        var normalizedName = name.Trim();
+        if (selectedStudentIds == null || !selectedStudentIds.Any())
+        {
+            TempData["ErrorMessage"] = "Please select at least one student to assign to the new section.";
+            return RedirectToAction(nameof(Sections));
+        }
+
+        var studentsToAssign = await _context.Students
+            .Where(s => selectedStudentIds.Contains(s.Id))
+            .ToListAsync();
+
+        foreach (var student in studentsToAssign)
+        {
+            student.Section = normalizedName;
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Section '{normalizedName}' created successfully.";
+        return RedirectToAction(nameof(Sections));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> UpdateSection(string currentSection, string name, List<int>? selectedStudentIds)
+    {
+        if (string.IsNullOrWhiteSpace(currentSection))
+        {
+            TempData["ErrorMessage"] = "Original section name is required.";
+            return RedirectToAction(nameof(Sections));
+        }
+
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            TempData["ErrorMessage"] = "Section name is required.";
+            return RedirectToAction(nameof(Sections));
+        }
+
+        var normalizedCurrent = currentSection.Trim();
+        var normalizedName = name.Trim();
+
+        var existingSectionStudents = await _context.Students
+            .Where(s => s.Section != null && s.Section.Trim() == normalizedCurrent)
+            .ToListAsync();
+
+        var studentsToAssign = new List<Student>();
+        if (selectedStudentIds != null && selectedStudentIds.Any())
+        {
+            studentsToAssign = await _context.Students
+                .Where(s => selectedStudentIds.Contains(s.Id))
+                .ToListAsync();
+        }
+
+        foreach (var student in existingSectionStudents)
+        {
+            if (studentsToAssign.All(s => s.Id != student.Id))
+            {
+                student.Section = string.Empty;
+            }
+        }
+
+        foreach (var student in studentsToAssign)
+        {
+            student.Section = normalizedName;
+        }
+
+        await _context.SaveChangesAsync();
+
+        TempData["SuccessMessage"] = $"Section '{normalizedCurrent}' updated successfully.";
+        return RedirectToAction(nameof(Sections));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> RemoveStudentFromSection(int studentId, string section)
+    {
+        var student = await _context.Students.FindAsync(studentId);
+        if (student == null)
+        {
+            TempData["ErrorMessage"] = "Student not found.";
+            return RedirectToAction(nameof(Sections));
+        }
+
+        var normalizedSection = string.IsNullOrWhiteSpace(section) ? null : section.Trim();
+        
+        if (!string.IsNullOrEmpty(student.Section) && student.Section.Trim() == normalizedSection)
+        {
+            student.Section = string.Empty;
+            await _context.SaveChangesAsync();
+            TempData["SuccessMessage"] = $"Student '{student.FullName}' removed from section successfully.";
+        }
+        else
+        {
+            TempData["ErrorMessage"] = "Student is not in this section.";
+        }
+
+        return RedirectToAction(nameof(Sections));
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> AssignAccount(AssignAccountViewModel model)
@@ -123,25 +267,54 @@ public class AdminController : Controller
 
     // ===================== STUDENT MANAGEMENT =====================
 
-    [HttpGet]
-    public async Task<IActionResult> Students()
+    private async Task PopulateStudentsViewBag()
     {
-        var students = await _context.Students
-            .Include(s => s.User)
-            .Include(s => s.DepartmentRef)
-            .OrderByDescending(s => s.CreatedAt)
-            .ToListAsync();
-
         ViewBag.Departments = await _context.Departments
             .Where(d => d.IsActive)
             .OrderBy(d => d.Name)
             .ToListAsync();
 
+        ViewBag.Batches = await _context.Batches
+            .Where(b => b.IsActive)
+            .OrderBy(b => b.Name)
+            .ToListAsync();
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Students(string? section)
+    {
+        var normalizedSection = string.IsNullOrWhiteSpace(section) ? null : section.Trim();
+
+        var students = await _context.Students
+            .Include(s => s.User)
+            .Include(s => s.DepartmentRef)
+            .Include(s => s.BatchRef)
+            .OrderByDescending(s => s.CreatedAt)
+            .ToListAsync();
+
+        await PopulateStudentsViewBag();
+
         ViewBag.TotalStudents = students.Count;
         ViewBag.ActiveStudents = students.Count(s => s.IsActive);
 
-        return View(students);
+        var sectionCounts = students
+            .GroupBy(s => string.IsNullOrEmpty(s.Section) ? "" : s.Section.Trim())
+            .Select(g => new { SectionName = g.Key, StudentCount = g.Count() })
+            .OrderBy(x => x.SectionName)
+            .ToList();
+
+        ViewBag.Sections = sectionCounts;
+        ViewBag.SelectedSection = normalizedSection;
+
+        var filteredStudents = normalizedSection == null
+            ? new List<Student>()
+            : students
+                .Where(s => (string.IsNullOrEmpty(s.Section) ? "" : s.Section.Trim()) == normalizedSection)
+                .ToList();
+
+        return View(filteredStudents);
     }
+
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -161,9 +334,16 @@ public class AdminController : Controller
             ModelState.AddModelError("DepartmentId", "Invalid department selected.");
         }
 
+        var batch = await _context.Batches.FindAsync(model.BatchId);
+        if (batch == null)
+        {
+            ModelState.AddModelError("BatchId", "Invalid batch selected.");
+        }
+
         if (!ModelState.IsValid)
         {
-            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            var students = await _context.Students.Include(s => s.User).Include(s => s.BatchRef).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            await PopulateStudentsViewBag();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
@@ -174,7 +354,8 @@ public class AdminController : Controller
         if (existingUser)
         {
             ModelState.AddModelError("Email", "Email address is already registered.");
-            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            var students = await _context.Students.Include(s => s.User).Include(s => s.BatchRef).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            await PopulateStudentsViewBag();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
@@ -201,7 +382,8 @@ public class AdminController : Controller
                 Phone = model.Phone,
                 DepartmentId = model.DepartmentId,
                 Department = department?.Name ?? "",
-                Batch = model.Batch,
+                BatchId = model.BatchId,
+                Batch = batch?.Name ?? "",
                 StudentId = model.StudentId,
                 Gender = model.Gender,
 
@@ -225,7 +407,8 @@ public class AdminController : Controller
         catch (Exception ex)
         {
             ModelState.AddModelError("", $"An error occurred: {ex.Message}");
-            var students = await _context.Students.Include(s => s.User).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            var students = await _context.Students.Include(s => s.User).Include(s => s.BatchRef).OrderByDescending(s => s.CreatedAt).ToListAsync();
+            await PopulateStudentsViewBag();
             ViewBag.TotalStudents = students.Count;
             ViewBag.ActiveStudents = students.Count(s => s.IsActive);
             return View("Students", students);
@@ -382,6 +565,8 @@ public class AdminController : Controller
 
         if (student == null) return NotFound();
 
+        await PopulateStudentsViewBag();
+
         return View(student);
     }
 
@@ -393,10 +578,21 @@ public class AdminController : Controller
 
         if (student == null) return NotFound();
 
+        var batch = await _context.Batches.FindAsync(model.BatchId);
+        if (batch != null)
+        {
+            student.BatchId = model.BatchId;
+            student.Batch = batch.Name;
+        }
+        else
+        {
+            student.BatchId = null;
+            student.Batch = string.Empty;
+        }
+
         student.FullName = model.FullName;
         student.Phone = model.Phone;
         student.Department = model.Department;
-        student.Batch = model.Batch;
         student.StudentId = model.StudentId;
         student.Gender = model.Gender;
         student.OrganizationId = model.OrganizationId;
@@ -666,9 +862,9 @@ public class AdminController : Controller
             .OrderBy(f => f.FullName)
             .ToListAsync();
 
-        ViewBag.Students = await _context.Students
-            .Where(s => s.IsActive)
-            .OrderBy(s => s.FullName)
+        ViewBag.Batches = await _context.Batches
+            .Where(b => b.IsActive)
+            .OrderBy(b => b.Name)
             .ToListAsync();
 
         ViewBag.Subjects = await _context.Subjects
@@ -688,19 +884,37 @@ public class AdminController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> AssignSubject(int facultyId, int subjectId, List<int> studentIds)
+    public async Task<IActionResult> AssignSubject(int facultyId, int subjectId, int batchId)
     {
-        if (facultyId <= 0 || subjectId <= 0 || studentIds == null || !studentIds.Any())
+        if (facultyId <= 0 || subjectId <= 0 || batchId <= 0)
         {
-            TempData["ErrorMessage"] = "Please select faculty, subject and at least one student.";
+            TempData["ErrorMessage"] = "Please select faculty, subject, and batch.";
             return RedirectToAction(nameof(AssignSubject));
         }
 
-        foreach (var studentId in studentIds)
+        var batch = await _context.Batches.FindAsync(batchId);
+        if (batch == null)
+        {
+            TempData["ErrorMessage"] = "Selected batch is invalid.";
+            return RedirectToAction(nameof(AssignSubject));
+        }
+
+        var studentsInBatch = await _context.Students
+            .Where(s => s.IsActive && s.BatchId == batchId)
+            .OrderBy(s => s.FullName)
+            .ToListAsync();
+
+        if (studentsInBatch == null || !studentsInBatch.Any())
+        {
+            TempData["ErrorMessage"] = "No active students were found in the selected batch.";
+            return RedirectToAction(nameof(AssignSubject));
+        }
+
+        foreach (var student in studentsInBatch)
         {
             bool alreadyExists = await _context.FacultyStudentSubjectMappings.AnyAsync(x =>
                 x.FacultyId == facultyId &&
-                x.StudentId == studentId &&
+                x.StudentId == student.Id &&
                 x.SubjectId == subjectId);
 
             if (!alreadyExists)
@@ -708,7 +922,7 @@ public class AdminController : Controller
                 _context.FacultyStudentSubjectMappings.Add(new FacultyStudentSubjectMapping
                 {
                     FacultyId = facultyId,
-                    StudentId = studentId,
+                    StudentId = student.Id,
                     SubjectId = subjectId,
                     AssignedAt = DateTime.UtcNow,
                     IsActive = true
@@ -718,7 +932,7 @@ public class AdminController : Controller
 
         await _context.SaveChangesAsync();
 
-        TempData["SuccessMessage"] = "Subject assigned successfully.";
+        TempData["SuccessMessage"] = $"Faculty assigned to batch '{batch.Name}' successfully.";
         return RedirectToAction(nameof(AssignSubject));
     }
 

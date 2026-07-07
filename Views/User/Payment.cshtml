@@ -1,0 +1,131 @@
+@model havells_portal.Models.FeePaymentViewModel
+
+@{
+    ViewData["Title"] = "Fee Payment";
+}
+
+<div class="py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h1 class="font-weight-bold text-white mb-1">Pay Fees</h1>
+            <p class="text-secondary small mb-0">Choose a payment method and complete the transaction.</p>
+        </div>
+        <a asp-action="Index" class="btn btn-secondary-custom mt-3 mt-md-0">Back to Dashboard</a>
+    </div>
+
+    <div class="glass-card p-4">
+        <h3 class="text-white mb-3">Amount to pay: ₹@Model.Amount.ToString("N0")</h3>
+
+        <form asp-action="Payment" method="post">
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.PaymentMethod)
+
+            <div class="mb-3">
+                <label class="form-label text-white">Payment Method</label>
+                <div class="d-flex flex-column flex-md-row gap-3 mt-2" id="paymentMethodCards">
+                    <div class="payment-method-card" data-method="DebitCard">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-white">Debit Card</strong>
+                            <span class="badge bg-secondary">Card</span>
+                        </div>
+                        <p class="text-secondary small mb-0">Enter card number, CVV, and PIN to pay using your debit card.</p>
+                    </div>
+                    <div class="payment-method-card" data-method="CreditCard">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-white">Credit Card</strong>
+                            <span class="badge bg-secondary">Card</span>
+                        </div>
+                        <p class="text-secondary small mb-0">Use your credit card details for secure payment.</p>
+                    </div>
+                    <div class="payment-method-card" data-method="UPI">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-white">UPI</strong>
+                            <span class="badge bg-secondary">UPI</span>
+                        </div>
+                        <p class="text-secondary small mb-0">Pay instantly using your UPI ID.</p>
+                    </div>
+                </div>
+                <span class="text-danger">@Html.ValidationMessageFor(m => m.PaymentMethod)</span>
+            </div>
+
+            <div id="cardFields" class="payment-group" style="display: none;">
+                <hr class="border-secondary my-4" />
+                <div class="mb-3">
+                    <label class="form-label text-white">Card Number</label>
+                    <input asp-for="CardNumber" class="form-control form-control-custom" placeholder="1234 5678 9012 3456" />
+                    <span class="text-danger">@Html.ValidationMessageFor(m => m.CardNumber)</span>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label text-white">CVV</label>
+                        <input asp-for="CVV" class="form-control form-control-custom" placeholder="123" />
+                        <span class="text-danger">@Html.ValidationMessageFor(m => m.CVV)</span>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label text-white">PIN</label>
+                        <input asp-for="PIN" class="form-control form-control-custom" placeholder="XXXX" />
+                        <span class="text-danger">@Html.ValidationMessageFor(m => m.PIN)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="upiFields" class="payment-group" style="display: none;">
+                <hr class="border-secondary my-4" />
+                <div class="mb-3">
+                    <label class="form-label text-white">UPI ID</label>
+                    <input asp-for="UpiId" class="form-control form-control-custom" placeholder="example@bank" />
+                    <span class="text-danger">@Html.ValidationMessageFor(m => m.UpiId)</span>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-success">Pay Now</button>
+        </form>
+
+        <style>
+            .payment-method-card {
+                cursor: pointer;
+                border: 1px solid rgba(255,255,255,.14);
+                border-radius: .75rem;
+                padding: 1rem;
+                background: rgba(255,255,255,.03);
+                flex: 1;
+                min-width: 180px;
+                transition: border-color .2s ease, transform .2s ease, background .2s ease;
+            }
+            .payment-method-card:hover {
+                border-color: rgba(255,255,255,.4);
+                transform: translateY(-2px);
+            }
+            .payment-method-card.active {
+                border-color: #ffc107;
+                background: rgba(255,193,7,.12);
+            }
+        </style>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function setPaymentMethod(method) {
+            document.querySelector('[name="PaymentMethod"]').value = method;
+            document.querySelectorAll('.payment-method-card').forEach(function(card) {
+                card.classList.toggle('active', card.dataset.method === method);
+            });
+            document.getElementById('cardFields').style.display = method === 'DebitCard' || method === 'CreditCard' ? 'block' : 'none';
+            document.getElementById('upiFields').style.display = method === 'UPI' ? 'block' : 'none';
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.payment-method-card').forEach(function(card) {
+                card.addEventListener('click', function() {
+                    setPaymentMethod(card.dataset.method);
+                });
+            });
+
+            var initialMethod = document.querySelector('[name="PaymentMethod"]').value;
+            if (initialMethod) {
+                setPaymentMethod(initialMethod);
+            }
+        });
+    </script>
+}

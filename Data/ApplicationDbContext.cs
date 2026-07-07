@@ -20,6 +20,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Subject> Subjects { get; set; }
     public DbSet<FacultyStudentSubjectMapping> FacultyStudentSubjectMappings { get; set; }
     public DbSet<Attendance> Attendances { get; set; }
+    public DbSet<Batch> Batches { get; set; }
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -62,10 +63,18 @@ public class ApplicationDbContext : DbContext
             .HasIndex(d => d.Code)
             .IsUnique();
 
+        modelBuilder.Entity<Batch>().ToTable("tblBatch");
+
         modelBuilder.Entity<Student>()
             .HasOne(s => s.DepartmentRef)
             .WithMany(d => d.Students)
             .HasForeignKey(s => s.DepartmentId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<Student>()
+            .HasOne(s => s.BatchRef)
+            .WithMany(b => b.Students)
+            .HasForeignKey(s => s.BatchId)
             .OnDelete(DeleteBehavior.SetNull);
 
         modelBuilder.Entity<Faculty>()

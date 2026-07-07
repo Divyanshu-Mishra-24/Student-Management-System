@@ -1,0 +1,290 @@
+@{
+    ViewData["Title"] = "Section Management";
+    var students = ViewBag.Students as List<havells_portal.Models.Student> ?? new List<havells_portal.Models.Student>();
+    var departments = ViewBag.Departments as List<havells_portal.Models.Department> ?? new List<havells_portal.Models.Department>();
+}
+
+<style>
+    .filter-section {
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+    .student-item {
+        background: rgba(255, 255, 255, 0.05);
+        padding: 8px 12px;
+        border-radius: 6px;
+        margin-bottom: 6px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+    .edit-btn { font-size: 12px; }
+</style>
+
+<div class="py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h1 class="font-weight-bold text-white mb-1">Section Management</h1>
+            <p class="text-secondary small mb-0">Create, edit, and manage sections with advanced student filtering.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-secondary btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5z" />
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-custom-success mb-4">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-custom-danger mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="glass-card p-4 mb-4">
+        <h4 class="font-weight-bold text-white mb-3">Create New Section</h4>
+        <form asp-action="CreateSection" asp-controller="Admin" method="post" id="createSectionForm">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <label class="form-label-custom">Section Name</label>
+                    <input type="text" name="name" class="form-control form-control-custom" placeholder="e.g. A1" required />
+                </div>
+            </div>
+
+            <!-- Filters for Student Selection -->
+            <div class="filter-section">
+                <h6 class="text-white mb-2">Filter Students</h6>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label-custom small">By Branch</label>
+                        <select id="filterDepartment" class="form-control form-control-custom form-control-sm">
+                            <option value="">All Branches</option>
+                            @foreach (var dept in departments)
+                            {
+                                <option value="@dept.Id">@dept.Name</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-custom small">Min GPA</label>
+                        <input type="number" id="filterMinGPA" class="form-control form-control-custom form-control-sm" placeholder="0.0" step="0.1" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label-custom small">Max GPA</label>
+                        <input type="number" id="filterMaxGPA" class="form-control form-control-custom form-control-sm" placeholder="10.0" step="0.1" />
+                    </div>
+                </div>
+            </div>
+
+            <label class="form-label-custom">Select Students (Filtered)</label>
+            <div class="border rounded p-3" style="border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.02); max-height: 300px; overflow-y: auto;">
+                @foreach (var student in students)
+                {
+                    <div class="form-check mb-2">
+                        <input class="form-check-input student-checkbox" type="checkbox" name="selectedStudentIds" value="@student.Id" 
+                               data-gpa="@student.CGPA" data-dept="@student.DepartmentId" id="student_@student.Id" />
+                        <label class="form-check-label text-white small" for="student_@student.Id">
+                            @student.FullName (@student.StudentId) 
+                            <span class="text-secondary">- GPA: @student.CGPA.ToString("F2") | @(student.DepartmentRef?.Name ?? "N/A")</span>
+                        </label>
+                    </div>
+                }
+            </div>
+            <small class="text-secondary d-block mt-2">Filtered: <span id="filteredCount">@students.Count</span> / <span id="totalCount">@students.Count</span> students</small>
+
+            <div class="mt-3">
+                <button type="submit" class="btn btn-primary-custom">Create Section</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card p-4">
+        <h4 class="font-weight-bold text-white mb-3">Existing Sections</h4>
+        <div class="row g-3">
+            @{
+                int sectionIdx = 0;
+            }
+            @foreach (var sectionItem in ViewBag.Sections ?? new List<dynamic>())
+            {
+                var sectionStudents = students.Where(s => (string.IsNullOrEmpty(s.Section) ? "" : s.Section.Trim()) == sectionItem.Name).ToList();
+                string modalId = "modal_" + sectionIdx;
+                <div class="col-lg-6 mb-3">
+                    <div class="border rounded p-3" style="border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.02);">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="text-white mb-1">@sectionItem.Name</h5>
+                                <p class="text-secondary small mb-0">@sectionItem.Count student(s) assigned</p>
+                            </div>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-info btn-sm edit-btn" data-bs-toggle="modal" data-bs-target="#@modalId" title="Edit Section">✎ Edit</button>
+                                <a href="@Url.Action("Students", "Admin", new { section = sectionItem.Name })" class="btn btn-outline-light btn-sm edit-btn">👁 View</a>
+                            </div>
+                        </div>
+
+                        <!-- Students in Section -->
+                        @if (sectionStudents.Any())
+                        {
+                            <div class="mb-3">
+                                <p class="text-white small font-weight-bold mb-2">Students in this section:</p>
+                                @foreach (var student in sectionStudents.OrderBy(s => s.FullName))
+                                {
+                                    <div class="student-item">
+                                        <div class="small">
+                                            <span class="text-white">@student.FullName</span>
+                                            <span class="text-secondary">(@student.StudentId | GPA: @student.CGPA.ToString("F2"))</span>
+                                        </div>
+                                        <form asp-action="RemoveStudentFromSection" asp-controller="Admin" method="post" style="display: inline;" onsubmit="return confirm('Remove student from section?');">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="studentId" value="@student.Id" />
+                                            <input type="hidden" name="section" value="@sectionItem.Name" />
+                                            <button type="submit" class="btn btn-danger btn-sm" style="font-size: 10px; padding: 2px 6px;">✕</button>
+                                        </form>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Edit Section Modal -->
+                    <div class="modal fade" id="@modalId" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered modal-lg">
+                            <div class="modal-content bg-dark">
+                                <div class="modal-header border-secondary">
+                                    <h5 class="modal-title text-white">Edit Section: @sectionItem.Name</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <form asp-action="UpdateSection" asp-controller="Admin" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label-custom">New Section Name</label>
+                                            <input type="text" name="name" class="form-control form-control-custom" value="@sectionItem.Name" required />
+                                        </div>
+                                        <input type="hidden" name="currentSection" value="@sectionItem.Name" />
+                                        
+                                        <div class="filter-section">
+                                            <h6 class="text-white mb-2">Filter & Add Students</h6>
+                                            <div class="row g-2 mb-3">
+                                                <div class="col-md-6">
+                                                    <label class="form-label-custom small">By Branch</label>
+                                                    <select class="filterDepartmentEdit form-control form-control-custom form-control-sm" data-modal-id="@modalId">
+                                                        <option value="">All Branches</option>
+                                                        @foreach (var dept in departments)
+                                                        {
+                                                            <option value="@dept.Id">@dept.Name</option>
+                                                        }
+                                                    </select>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <label class="form-label-custom small">Min GPA</label>
+                                                    <input type="number" class="filterMinGPAEdit form-control form-control-custom form-control-sm" data-modal-id="@modalId" placeholder="0.0" step="0.1" />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <label class="form-label-custom small">Assign Students</label>
+                                        <div class="border rounded p-2" style="border-color: rgba(255,255,255,.12); background: rgba(255,255,255,.02); max-height: 250px; overflow-y: auto;">
+                                            @foreach (var student in students.OrderBy(s => s.FullName))
+                                            {
+                                                var isAlreadyInSection = sectionStudents.Any(s => s.Id == student.Id);
+                                                <div class="form-check mb-1">
+                                                    <input class="form-check-input studentCheckboxEdit" type="checkbox" name="selectedStudentIds" value="@student.Id" 
+                                                           data-gpa="@student.CGPA" data-dept="@student.DepartmentId" 
+                                                           data-modal-id="@modalId"
+                                                           id="editstudent_@sectionIdx@student.Id" @(isAlreadyInSection ? "checked" : "") />
+                                                    <label class="form-check-label text-white small" for="editstudent_@sectionIdx@student.Id">
+                                                        @student.FullName - <span class="text-secondary">GPA: @student.CGPA.ToString("F2")</span>
+                                                    </label>
+                                                </div>
+                                            }
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="submit" class="btn btn-primary-custom">Update Section</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+                sectionIdx++;
+                }
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    // Filter for Create Section
+    document.querySelectorAll('#filterDepartment, #filterMinGPA, #filterMaxGPA').forEach(el => {
+        el.addEventListener('change', filterStudents);
+        el.addEventListener('keyup', filterStudents);
+    });
+
+    function filterStudents() {
+        const deptFilter = document.getElementById('filterDepartment').value;
+        const minGPA = parseFloat(document.getElementById('filterMinGPA').value) || 0;
+        const maxGPA = parseFloat(document.getElementById('filterMaxGPA').value) || 10;
+
+        let visibleCount = 0;
+        const total = document.querySelectorAll('.student-checkbox').length;
+
+        document.querySelectorAll('.student-checkbox').forEach(checkbox => {
+            const student = checkbox.closest('.form-check');
+            const gpa = parseFloat(checkbox.dataset.gpa);
+            const dept = checkbox.dataset.dept;
+
+            const deptMatch = !deptFilter || dept === deptFilter;
+            const gpaMatch = gpa >= minGPA && gpa <= maxGPA;
+
+            if (deptMatch && gpaMatch) {
+                student.style.display = 'block';
+                visibleCount++;
+            } else {
+                student.style.display = 'none';
+            }
+        });
+
+        document.getElementById('filteredCount').textContent = visibleCount;
+        document.getElementById('totalCount').textContent = total;
+    }
+
+    // Filter for Edit Modal
+    document.querySelectorAll('.filterDepartmentEdit, .filterMinGPAEdit').forEach(el => {
+        el.addEventListener('change', filterStudentsInModal);
+        el.addEventListener('keyup', filterStudentsInModal);
+    });
+
+    function filterStudentsInModal(e) {
+        const modalId = e.target.dataset.modalId;
+        const modal = document.getElementById(modalId);
+        
+        const deptFilter = modal.querySelector('.filterDepartmentEdit').value;
+        const minGPA = parseFloat(modal.querySelector('.filterMinGPAEdit').value) || 0;
+
+        modal.querySelectorAll('.studentCheckboxEdit').forEach(checkbox => {
+            const student = checkbox.closest('.form-check');
+            const gpa = parseFloat(checkbox.dataset.gpa);
+            const dept = checkbox.dataset.dept;
+
+            const deptMatch = !deptFilter || dept === deptFilter;
+            const gpaMatch = gpa >= minGPA;
+
+            if (deptMatch && gpaMatch) {
+                student.style.display = 'block';
+            } else {
+                student.style.display = 'none';
+            }
+        });
+    }
+</script>

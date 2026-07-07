@@ -43,6 +43,7 @@ public class FacultyController : Controller
 
         var assignments = await _context.FacultyStudentSubjectMappings
             .Include(x => x.Student)
+                .ThenInclude(s => s!.BatchRef)
             .Include(x => x.Subject)
             .Where(x => x.FacultyId == faculty.Id && x.IsActive)
             .OrderBy(x => x.Subject!.Name)
@@ -143,7 +144,7 @@ public class FacultyController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> ManageAttendance(int? subjectId, DateTime? date)
+    public async Task<IActionResult> ManageAttendance(int? subjectId, int? batchId, DateTime? date)
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -167,11 +168,21 @@ public class FacultyController : Controller
             .OrderBy(x => x.Name)
             .ToListAsync();
 
+        var assignedBatches = await _context.FacultyStudentSubjectMappings
+            .Include(x => x.Student)
+            .Where(x => x.FacultyId == faculty.Id && x.IsActive && x.Student != null && x.Student.BatchId != null)
+            .Select(x => x.Student!.BatchRef!)
+            .Distinct()
+            .OrderBy(x => x.Name)
+            .ToListAsync();
+
         ViewBag.AssignedSubjects = assignedSubjects;
+        ViewBag.AssignedBatches = assignedBatches;
         ViewBag.SelectedSubjectId = subjectId;
+        ViewBag.SelectedBatchId = batchId;
         ViewBag.SelectedDate = (date ?? DateTime.Today).ToString("yyyy-MM-dd");
 
-        if (subjectId == null || subjectId <= 0)
+        if (subjectId == null || subjectId <= 0 || batchId == null || batchId <= 0)
         {
             ViewBag.AssignedStudents = new List<FacultyStudentSubjectMapping>();
             ViewBag.ExistingAttendance = new Dictionary<int, bool>();
@@ -185,7 +196,9 @@ public class FacultyController : Controller
             .Include(x => x.Subject)
             .Where(x => x.FacultyId == faculty.Id &&
                         x.SubjectId == subjectId &&
-                        x.IsActive)
+                        x.IsActive &&
+                        x.Student != null &&
+                        x.Student.BatchId == batchId)
             .OrderBy(x => x.Student!.FullName)
             .ToListAsync();
 
@@ -203,7 +216,7 @@ public class FacultyController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SaveAttendance(int subjectId, DateTime attendanceDate, List<int> studentIds, List<int> presentStudentIds)
+    public async Task<IActionResult> SaveAttendance(int subjectId, int batchId, DateTime attendanceDate, List<int> studentIds, List<int> presentStudentIds)
     {
         var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
@@ -222,7 +235,7 @@ public class FacultyController : Controller
         if (studentIds == null || !studentIds.Any())
         {
             TempData["ErrorMessage"] = "No students found for attendance.";
-            return RedirectToAction(nameof(ManageAttendance), new { subjectId, date = attendanceDate.ToString("yyyy-MM-dd") });
+            return RedirectToAction(nameof(ManageAttendance), new { subjectId, batchId, date = attendanceDate.ToString("yyyy-MM-dd") });
         }
 
         presentStudentIds ??= new List<int>();

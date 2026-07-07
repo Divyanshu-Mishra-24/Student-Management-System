@@ -113,6 +113,27 @@ namespace havells_portal.Migrations
                     b.ToTable("tblAttendance", (string)null);
                 });
 
+            modelBuilder.Entity("havells_portal.Models.Batch", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("tblBatch", (string)null);
+                });
+
             modelBuilder.Entity("havells_portal.Models.BookIssue", b =>
                 {
                     b.Property<int>("Id")
@@ -392,6 +413,9 @@ namespace havells_portal.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("BatchId")
+                        .HasColumnType("int");
+
                     b.Property<decimal>("CGPA")
                         .HasColumnType("decimal(5,2)");
 
@@ -451,6 +475,8 @@ namespace havells_portal.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("BatchId");
 
                     b.HasIndex("DepartmentId");
 
@@ -635,6 +661,11 @@ namespace havells_portal.Migrations
 
             modelBuilder.Entity("havells_portal.Models.Student", b =>
                 {
+                    b.HasOne("havells_portal.Models.Batch", "BatchRef")
+                        .WithMany("Students")
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("havells_portal.Models.Department", "DepartmentRef")
                         .WithMany("Students")
                         .HasForeignKey("DepartmentId")
@@ -645,6 +676,8 @@ namespace havells_portal.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("BatchRef");
 
                     b.Navigation("DepartmentRef");
 
@@ -658,6 +691,11 @@ namespace havells_portal.Migrations
                         .HasForeignKey("DepartmentId");
 
                     b.Navigation("Department");
+                });
+
+            modelBuilder.Entity("havells_portal.Models.Batch", b =>
+                {
+                    b.Navigation("Students");
                 });
 
             modelBuilder.Entity("havells_portal.Models.Department", b =>

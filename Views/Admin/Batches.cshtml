@@ -1,0 +1,77 @@
+@{
+    ViewData["Title"] = "Section Management";
+    var students = ViewBag.Students as List<havells_portal.Models.Student> ?? new List<havells_portal.Models.Student>();
+}
+
+<div class="py-4">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+        <div>
+            <h1 class="font-weight-bold text-white mb-1">Section Management</h1>
+            <p class="text-secondary small mb-0">Create sections, rename them, and assign students directly from the admin section.</p>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a href="@Url.Action("Index", "Admin")" class="btn btn-outline-secondary btn-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" class="bi bi-arrow-left me-1" viewBox="0 0 16 16">
+                    <path fill-rule="evenodd" d="M12 8a.5.5 0 0 1-.5.5H5.707l2.147 2.146a.5.5 0 0 1-.708.708l-3-3a.5.5 0 0 1 0-.708l3-3a.5.5 0 1 1 .708.708L5.707 7.5H11.5a.5.5 0 0 1 .5.5z" />
+                </svg>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-custom-success mb-4">@TempData["SuccessMessage"]</div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-custom-danger mb-4">@TempData["ErrorMessage"]</div>
+    }
+
+    <div class="glass-card p-4 mb-4">
+        <h4 class="font-weight-bold text-white mb-3">Create New Section</h4>
+        <form asp-action="CreateSection" asp-controller="Admin" method="post">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label-custom">Section Name</label>
+                    <input type="text" name="name" class="form-control form-control-custom" placeholder="e.g. A1" required />
+                </div>
+                <div class="col-md-5">
+                    <label class="form-label-custom">Assign Students</label>
+                    <select name="selectedStudentIds" class="form-control form-control-custom" multiple size="4">
+                        @foreach (var student in students)
+                        {
+                            <option value="@student.Id">@student.FullName (@student.StudentId)</option>
+                        }
+                    </select>
+                    <small class="text-secondary">Hold Ctrl/Cmd to select multiple students.</small>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary-custom w-100">Create Section</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="glass-card p-4">
+        <h4 class="font-weight-bold text-white mb-3">Existing Sections</h4>
+        <div class="row g-3">
+            @foreach (var sectionItem in ViewBag.Sections ?? new List<dynamic>())
+            {
+                <div class="col-lg-6">
+                    <div class="border rounded p-3" style="border-color: rgba(255,255,255,.12);">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div>
+                                <h5 class="text-white mb-1">@sectionItem.Name</h5>
+                                <p class="text-secondary small mb-0">@sectionItem.Count student(s) assigned</p>
+                            </div>
+                            <a href="@Url.Action("Students", "Admin", new { section = sectionItem.Name })" class="btn btn-outline-light btn-sm">View</a>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -43,6 +43,12 @@ public class Student
     [StringLength(50)]
     public string Batch { get; set; } = string.Empty;
 
+    public int? BatchId { get; set; }
+
+    [ForeignKey("BatchId")]
+    public Batch? BatchRef { get; set; }
+
+
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public bool IsActive { get; set; } = true;
